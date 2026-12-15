@@ -4,13 +4,21 @@ An agent skill and playbook for making editable manga in [MangaLoft](https://man
 art style, character sheets, storyboard, finished pages, lettering and translations, with the artist approving each
 step. Made by MangaLoft for use with Codex. Independently published and unaffiliated with OpenAI.
 
-**Artists:** download the latest ZIP from the MangaLoft website and read [START HERE](START%20HERE.md).
+**Artists:** open Codex and paste this, and Codex sets everything up with you:
+
+> Help me set up the MangaLoft Production Kit. Follow
+> https://github.com/codelynx/mangaloft-production-kit/blob/v0.1.0/SETUP.md step by step, and tell me whenever I need
+> to click something.
+
+Or do it yourself: download the latest ZIP from [Releases](https://github.com/codelynx/mangaloft-production-kit/releases)
+and read [START HERE](START%20HERE.md). The guide with pictures: https://mangaloft.org/learn/production-kit.html
 
 ## What's inside
 
 | Path | What it is |
 |---|---|
 | `START HERE.md` | Requirements, connecting MangaLoft to Codex, a first try |
+| `SETUP.md` | For the agent: setting up the kit with the artist, one step at a time |
 | `.agents/skills/mangaloft-production/` | The skill: instructions, record templates, style list with reference images, helper scripts |
 | `docs/design/manga-production-playbook.md` | The production playbook: gates, self-review, lettering, translations |
 | `docs/design/agent-interface-manga-building-guide.md` | Building native MangaLoft pages through the agent interface |
