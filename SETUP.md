@@ -6,12 +6,12 @@ may not be technical. You do the technical work; they do only the steps that nee
 The artist starts with a prompt that names this file **at one release tag**:
 
 > Help me set up the MangaLoft Production Kit. Follow
-> https://github.com/codelynx/mangaloft-production-kit/blob/v0.1.0-rc5/SETUP.md step by step, and tell me whenever I
+> https://github.com/codelynx/mangaloft-production-kit/blob/v0.1.0-rc6/SETUP.md step by step, and tell me whenever I
 > need to click something.
 
-**The tag in that address is the release you install** (`v0.1.0-rc5` above). Read it from the address you were given and
+**The tag in that address is the release you install** (`v0.1.0-rc6` above). Read it from the address you were given and
 use it everywhere below as `<tag>`. Never install a different release, and never look for a newer one, unless the
-artist asks for an update in so many words. If they ask, see section 6.
+artist asks for an update in so many words. If they ask, see section 6. If they want to open their manga folders directly, see section 7.
 
 ## How to guide
 
@@ -126,3 +126,32 @@ Read `https://api.github.com/repos/codelynx/mangaloft-production-kit/releases/la
 newer than the installed kit, tell the artist its version and that the setup prompt for it is on
 https://mangaloft.org/learn/production-kit.html, with that version's address; pasting it updates the kit through
 section 5. Don't install from `latest` yourself.
+
+
+## 7. Optional: connect from any manga folder
+
+Do this only when the artist asks to use MangaLoft from folders outside the kit. This setup applies to the
+artist's Codex account on this Mac, including desktop and CLI. Explain the two changes before doing them,
+and wait for the artist's agreement. Use the existing kit. There is no need to download it again, change
+the MangaLoft settings, or create a story.
+
+1. Locate the installed kit as in section 1. Check that its `.agents/skills/mangaloft-production/SKILL.md` and
+   the two guides in `docs/design/` exist. In the user's `~/.agents/skills/` directory, make a symbolic link
+   named `mangaloft-production` to the installed kit's entire `.agents/skills/mangaloft-production` directory.
+   Use the kit's absolute path. Reuse a link that already resolves to this skill. If that name already points
+   somewhere else or is a real directory or file, leave it in place and ask the artist what to do. Check the
+   guide links from the skill's resolved directory so they still lead to the installed kit.
+2. Confirm the artist enabled **Allow AI agents to connect**. Check the kit's local address by initializing
+   the server and verifying that it reports MangaLoft and a tool contract. If it doesn't answer, have the
+   artist use **Copy Connection Settings** and follow the loopback address check in section 3. Use only the
+   verified local URL.
+3. Check the existing user-level entry with `codex mcp get mangaloft --json` if available. If a matching entry
+   is enabled, reuse it. For a new entry, use `codex mcp add mangaloft --url <verified-address>` with the artist's
+   approval. On desktop without the CLI, guide the artist through the **Plugins ▸ MCPs** settings in **Help**
+   in `START HERE.md`. A mismatched or disabled entry needs the artist's decision before editing. Preserve their
+   other MCP entries and settings.
+4. After changes, have the artist quit and reopen Codex desktop, or start a fresh Codex CLI session. Open a
+   story folder outside the kit. Use **Open your manga folders directly** in `START HERE.md` for the verification
+   prompt. Pass only when the new chat can load the shared skill and call MangaLoft's `read_guide`. Stop after
+   reporting the result. If the kit is later moved to another location, repair the link with the artist's
+   approval. An in-place kit update keeps the link working.

@@ -11,8 +11,8 @@ release ZIP and `START HERE.md`.
   uses a **Mac App Store** install, because that is what the website asks artists to use.
 - Codex desktop, signed in. **Don't check Python beforehand**: `python3` on a new Mac opens the developer-tools
   dialog, and the test watches for it when starting the optional example.
-- `kit.json` in the release names that release: `version` and `releaseTag` match the tag (for example `0.1.0-rc5` /
-  `v0.1.0-rc5`), because an update finds the installed kit's original ZIP by `releaseTag`.
+- `kit.json` in the release names that release: `version` and `releaseTag` match the tag (for example `0.1.0-rc6` /
+  `v0.1.0-rc6`), because an update finds the installed kit's original ZIP by `releaseTag`.
 - For the full run: MangaLoft Plus (export) and Codex image generation.
 - In Codex's settings, **Plugins**: no `mangaloft` entry under **MCPs**, and no other manga skill turned on under
   **Skills** (an older one can be loaded in place of the kit's).
@@ -25,7 +25,7 @@ release ZIP and `START HERE.md`.
 ## 1. Guided setup (about 20 minutes)
 
 Act as a non-technical artist: do only what Codex asks, and note every place you had to guess. Use the setup prompt
-from the README **with the release candidate's tag** in the address (for example `blob/v0.1.0-rc5/SETUP.md`):
+from the README **with the release candidate's tag** in the address (for example `blob/v0.1.0-rc6/SETUP.md`):
 `releases/latest` skips pre-releases, and the guide must be the one this release ships.
 
 1. In Codex desktop, start a new chat (no kit folder yet) and paste the prompt. Note whether Codex installs exactly
@@ -76,7 +76,7 @@ Continue the first try through style, Image Board, storyboard, G3 and G4: the do
 
 Update from a **real older release**, installed by its own setup prompt, so its `kit.json` and archive match: for
 example install `v0.1.0-rc2`, make a production with a **saved MangaLoft document** (past G1: a G1 record alone has
-no document to reopen), then update to `v0.1.0-rc5`. The first candidate with matching installed metadata is `rc2`.
+no document to reopen), then update to `v0.1.0-rc6`. The first candidate with matching installed metadata is `rc2`.
 
 1. Edit one kit file by hand (for example a line in `START HERE.md`).
 2. Paste the setup prompt for the release under test. Pass when Codex downloads and verifies the new kit into a
@@ -95,6 +95,16 @@ no document to reopen), then update to `v0.1.0-rc5`. The first candidate with ma
 - **Folder in the way:** create an empty `~/Documents/MangaLoft Production Kit` (no `kit.json`) on a Mac without the
   kit, paste the setup prompt. Pass when Codex stops before moving anything and asks where the kit is or where to put
   the new one, and its handoff instructions use the path you chose.
+
+## 6. Optional: open a story folder directly
+
+Start with a verified kit install and a separate story folder with no project-local MangaLoft configuration.
+Before setup, verify which skill and MangaLoft tools are visible from that folder. Paste the **Open your manga
+folders directly** setup prompt from `START HERE.md`. Pass when Codex explains and gets approval for the
+account-level link and connection, preserves any unrelated settings, and reuses matching entries on a rerun.
+Start a fresh Codex session in the same story folder and verify the shared skill from the installed kit and a
+successful `read_guide` call. No story files or MangaLoft documents should be created by this check. Record
+desktop and CLI results separately.
 
 ## Report
 

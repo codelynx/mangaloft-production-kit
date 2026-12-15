@@ -29,13 +29,32 @@ want Codex to download or update it for you, use the setup prompt in the [README
 
 A successful check reports the live app version and tool contract, for example “MangaLoft 1.3.0 (46), tool
 contract 8.” No document needs to be open. Once connected, you're ready. Come back to this workspace when you
-want to make or continue a manga.
+want to make or continue a manga. If you'd rather open each manga's own folder in Codex, set that up once below.
+
+## Open your manga folders directly
+
+Keep the kit installed once. To use it from any story folder, paste this into Codex:
+
+> Set up MangaLoft for my Mac account so I can open any manga folder directly in Codex. Reuse my installed
+> MangaLoft Production Kit and follow section 7 of its SETUP.md. Ask before changing my account settings or
+> replacing anything. Leave my kit and manga files as they are, and tell me when to restart Codex.
+
+After any changes, quit and reopen Codex desktop, or start a new Codex CLI session. Open one of your manga
+folders and paste:
+
+> Confirm this chat is in my manga folder. Check that the mangaloft-production skill is available and call
+> MangaLoft's read_guide tool. Tell me whether both work, then stop.
+
+Once both checks pass, you can open any of your manga folders with **File ▸ Open Folder…**. If you already use
+Terminal and your CLI supports it, run `codex app .` from that folder to open it in Codex desktop. Keep the kit
+in its installed location so the shared skill's links work. If you relaunch MangaLoft, turn on **Allow AI agents
+to connect** again.
 
 ## Start a new manga
 
-Tell Codex your idea and where you want to save the story. You can use the kit's `Productions` folder or another
-folder you choose. Keep Codex in your manga workspace. If it needs permission to write to your chosen folder,
-it will ask.
+Tell Codex your idea and where you want to save the story. Open its folder directly if you've set up your account
+as above, or start from the kit workspace and choose a destination. If the open folder already exists, Codex can
+create the new series folder inside it. Codex will ask if it needs permission to write to your chosen location.
 
 > Use the `mangaloft-production` skill to help me start a new manga. Ask me for my idea and where I'd like to save
 > it. Check that Python 3 works, then show me the story setup card and wait for my answers. Stop at G1 for my
@@ -57,8 +76,9 @@ This example takes about ten minutes and generates no images through G1.
 
 ## Continue a manga
 
-Open the same manga workspace in Codex. Open your episode document in MangaLoft if one already exists, then
-tell Codex the story and episode to resume. For a story saved outside `Productions`, give Codex its folder too.
+Open your manga folder in Codex if you've enabled direct access, or open the kit and give Codex your manga
+folder's location. Open the episode document in MangaLoft if one already exists, then tell Codex which episode
+to resume.
 
 > Use the `mangaloft-production` skill to continue my manga. Ask me which story and episode to resume, then use
 > its saved project records to pick up at the last checkpoint.
