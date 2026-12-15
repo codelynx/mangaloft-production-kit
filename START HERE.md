@@ -6,45 +6,62 @@ keeps the records and builds real MangaLoft pages you can keep editing.
 
 Made by MangaLoft for use with Codex. Independently published and unaffiliated with OpenAI.
 
-## Get started
+## Set up once
 
 You need a Mac with **MangaLoft 1.3 or later** and a current **Codex desktop app** or **Codex CLI**. Unzip the kit
-and keep the whole folder together. If you want Codex to download or update it for you, use the setup prompt in
-the [README](README.md).
+and keep the whole folder together. That **MangaLoft Production Kit** folder is **your manga workspace**. If you
+want Codex to download or update it for you, use the setup prompt in the [README](README.md).
 
 1. In MangaLoft, open **Settings…**. At the bottom, under **AI Agents**, turn on **Allow AI agents to connect**.
    On first use, read the notice and choose **Allow Connections** if you agree. Turn the switch on again after
    each MangaLoft launch.
-2. In Codex desktop, choose **File ▸ Open Folder…**, select the whole **MangaLoft Production Kit** folder, and
-   choose **Trust folder** when asked. If you use Codex CLI, open the kit folder in Finder, Control-click it, and
+2. In Codex desktop, choose **File ▸ Open Folder…**, select the whole **MangaLoft Production Kit** folder in
+   Documents, and choose **Trust folder** when asked. If the kit is somewhere else, use the path Codex gave you
+   during setup. Open a new chat from that workspace. If you use Codex CLI, open the kit folder in Finder, Control-click it, and
    choose **New Terminal at Folder** under **Services** if shown. Then type `codex` and press Return. If you
    already have Terminal open, type `cd ` (including the space), drag the kit folder into Terminal, press Return,
    then type `codex` and press Return. Trust the kit folder if Codex asks.
-3. Paste this into Codex:
+3. Paste this into the workspace chat:
 
-   > Check the MangaLoft connection for this kit and tell me the app version and tool contract. Help me if it
-   > doesn't connect. Check that Python 3 works. Then use the `mangaloft-production` skill. I want a two-page
-   > comedy manga in English, read left to right, about a cat who guards a goldfish bowl from a very patient
-   > seagull. Leave the art style open. Show me the setup card, then the story direction, and stop at G1.
+   > Check that this chat is in my MangaLoft Production Kit folder and that the MangaLoft connection works.
+   > Tell me the app version and tool contract. Help me if it doesn't connect. Stop when setup is complete.
    > Talk to me in the language I use.
 
-The kit includes the usual MangaLoft address. If the connection works, you can go straight to the setup card.
-No document needs to be open for the connection check. A successful check reports the app version and tool
-contract, for example “MangaLoft 1.3.0 (46), tool contract 8.” If your Mac offers to install the **Command Line
-Developer Tools** for Python, choose **Install** and tell Codex when it finishes.
+A successful check reports the live app version and tool contract, for example “MangaLoft 1.3.0 (46), tool
+contract 8.” No document needs to be open. Once connected, you're ready. Come back to this workspace when you
+want to make or continue a manga.
 
-The first try takes about ten minutes and generates no images. After G1, you'll need image generation for the
-art and Pillow for the review sheets. Ask Codex to help install Pillow if needed. Editing is free. Exporting
-requires **MangaLoft Plus**.
+## Start a new manga
 
-Codex shows a setup card (paper, colour, direction, lettering, style) and waits for your answers, then the story
-direction. That is G1, the first approval. Reply with changes or approval, and it continues: art style, an image
-board of the characters and places, the storyboard, finished pages and lettering, each waiting for you.
+Tell Codex your idea and where you want to save the story. You can use the kit's `Productions` folder or another
+folder you choose. Keep Codex in your manga workspace. If it needs permission to write to your chosen folder,
+it will ask.
 
-## Your work
+> Use the `mangaloft-production` skill to help me start a new manga. Ask me for my idea and where I'd like to save
+> it. Check that Python 3 works, then show me the story setup card and wait for my answers. Stop at G1 for my
+> approval of the story direction.
 
-Each production is a folder in `Productions/`. Its MangaLoft document is saved there; keep it open in MangaLoft while
-Codex works. To resume later, open the document and tell Codex which production to continue.
+The card covers choices like paper size, colour, reading direction, and lettering. If your Mac offers to install
+the **Command Line Developer Tools** for Python, choose **Install** and tell Codex when it finishes. After G1,
+you'll need image generation for art and Pillow for review sheets. Editing is free. Exporting requires
+**MangaLoft Plus**.
+
+### Try an example
+
+> Use the `mangaloft-production` skill. Check Python first. I want a two-page comedy manga in English, read left
+> to right, about a cat who guards a goldfish bowl from a very patient seagull. Save the sample under
+> `Productions` and leave the art style open. Show me the story setup card, wait for my answers, then show me
+> the story direction and stop at G1.
+
+This example takes about ten minutes and generates no images through G1.
+
+## Continue a manga
+
+Open the same manga workspace in Codex. Open your episode document in MangaLoft if one already exists, then
+tell Codex the story and episode to resume. For a story saved outside `Productions`, give Codex its folder too.
+
+> Use the `mangaloft-production` skill to continue my manga. Ask me which story and episode to resume, then use
+> its saved project records to pick up at the last checkpoint.
 
 ## Privacy
 

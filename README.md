@@ -7,23 +7,24 @@ step. Made by MangaLoft for use with Codex. Independently published and unaffili
 **Artists:** open Codex and paste this, and Codex sets everything up with you:
 
 > Help me set up the MangaLoft Production Kit. Follow
-> https://github.com/codelynx/mangaloft-production-kit/blob/v0.1.0-rc4/SETUP.md step by step, and tell me whenever I need
+> https://github.com/codelynx/mangaloft-production-kit/blob/v0.1.0-rc5/SETUP.md step by step, and tell me whenever I need
 > to click something.
 
-Already have the kit? Turn on AI Agents in MangaLoft, open the kit folder in Codex desktop or CLI, and paste the first
-prompt in [START HERE](START%20HERE.md). To download it yourself, get the ZIP from
+Already have the kit? Open the **MangaLoft Production Kit** folder in Codex desktop or CLI. This is your manga
+workspace for every story. Turn on AI Agents in MangaLoft and run the connection check in [START HERE](START%20HERE.md).
+To download it yourself, get the ZIP from
 [Releases](https://github.com/codelynx/mangaloft-production-kit/releases).
 
 ## What's inside
 
 | Path | What it is |
 |---|---|
-| `START HERE.md` | Requirements, connecting MangaLoft to Codex, a first try |
+| `START HERE.md` | Connecting MangaLoft to Codex, starting or continuing a manga, and an optional example |
 | `SETUP.md` | For the agent: setting up the kit with the artist, one step at a time |
 | `.agents/skills/mangaloft-production/` | The skill: instructions, record templates, style list with reference images, helper scripts |
 | `docs/design/manga-production-playbook.md` | The production playbook: gates, self-review, lettering, translations |
 | `docs/design/agent-interface-manga-building-guide.md` | Building native MangaLoft pages through the agent interface |
-| `Productions/` | Where your productions go (never part of the kit's history) |
+| `Productions/` | Default story location if you choose to keep your work in the kit |
 | `docs/release-test.md` | The clean-Mac test run before each release |
 | `kit.json` | Kit version and the MangaLoft build, tool contract and client it was tested with |
 

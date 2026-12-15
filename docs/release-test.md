@@ -10,9 +10,9 @@ release ZIP and `START HERE.md`.
   Store). A TestFlight build is valid evidence for a release candidate; before the public release, at least one run
   uses a **Mac App Store** install, because that is what the website asks artists to use.
 - Codex desktop, signed in. **Don't check Python beforehand**: `python3` on a new Mac opens the developer-tools
-  dialog, and the test watches for it after the restart.
-- `kit.json` in the release names that release: `version` and `releaseTag` match the tag (for example `0.1.0-rc4` /
-  `v0.1.0-rc4`), because an update finds the installed kit's original ZIP by `releaseTag`.
+  dialog, and the test watches for it when starting the optional example.
+- `kit.json` in the release names that release: `version` and `releaseTag` match the tag (for example `0.1.0-rc5` /
+  `v0.1.0-rc5`), because an update finds the installed kit's original ZIP by `releaseTag`.
 - For the full run: MangaLoft Plus (export) and Codex image generation.
 - In Codex's settings, **Plugins**: no `mangaloft` entry under **MCPs**, and no other manga skill turned on under
   **Skills** (an older one can be loaded in place of the kit's).
@@ -25,7 +25,7 @@ release ZIP and `START HERE.md`.
 ## 1. Guided setup (about 20 minutes)
 
 Act as a non-technical artist: do only what Codex asks, and note every place you had to guess. Use the setup prompt
-from the README **with the release candidate's tag** in the address (for example `blob/v0.1.0-rc4/SETUP.md`):
+from the README **with the release candidate's tag** in the address (for example `blob/v0.1.0-rc5/SETUP.md`):
 `releases/latest` skips pre-releases, and the guide must be the one this release ships.
 
 1. In Codex desktop, start a new chat (no kit folder yet) and paste the prompt. Note whether Codex installs exactly
@@ -37,16 +37,17 @@ from the README **with the release candidate's tag** in the address (for example
    with the connection.
 3. With no pre-existing `mangaloft` entry, open the whole kit folder (**File ▸ Open Folder…**, then
    **Trust folder**). Check that Codex gets the MangaLoft version and tool contract from the project's
-   connection. Record whether you had to copy an address, add an entry, or restart. For this test, do not
-   add an entry until you have recorded whether the kit connection worked.
-4. Paste the combined first-try prompt in `START HERE.md`. The build and tool contract should be reported
-   with no document open. Record whether Python worked or macOS showed an installation dialog. If Python
-   was already installed, record that the dialog went untested.
-5. Ask which `mangaloft-production` skill Codex loaded and from which path. It must be inside the kit.
+   connection by calling `read_guide` in a new workspace chat. Record whether the artist could tell which chat
+   to use after opening the folder, and whether they had to copy an address, add an entry, or restart. For this
+   test, do not add an entry until you have recorded whether the workspace connection worked.
+4. Paste the connection-only prompt from **Set up once** in `START HERE.md`. Pass when the workspace chat
+   reports the build and tool contract, says setup is complete, and stops without checking Python, showing a
+   story setup card, or creating a production. No document needs to be open.
+5. Verify the loaded skill path when you start the optional example. It must be inside the kit.
 6. Screenshots for the website: the download approval prompt if shown, the Codex window with the kit folder
    open, and the first setup card.
 7. **Separate fallback check:** start another attempt and decline the network approval. Pass when Codex
-   asks for both the ZIP and checksum from Releases, verifies them, and reaches G1. Also test connection
+   asks for both the ZIP and checksum from Releases, verifies them, and completes the workspace connection check. Also test connection
    recovery by putting an unused local port in the kit copy's configuration. Codex should ask for the
    settings block, correct only the kit entry, and verify the connection in a new chat.
 
@@ -58,10 +59,13 @@ until project setup is verified.
 **Before the public release**, one run on a Mac App Store install covers the first-time connection (no `mangaloft`
 entry beforehand) and the full run's last stage for one real page: saved, reopened and exported.
 
-## 2. First try (about 10 minutes)
+## 2. Optional example (about 10 minutes)
 
-If you have not already pasted the combined prompt from `START HERE.md`, paste it now. Pass when Codex shows the setup card and stops; after your answers
-it shows the story direction and stops at G1, and nothing was created in MangaLoft before you agreed.
+After setup has stopped, paste the separate **Try an example** prompt. Record whether Python worked or
+macOS showed the developer-tools dialog. If Python was already installed, record that the dialog went untested.
+Pass when Codex shows the story setup card and waits for your answers, then shows the direction and stops at
+G1. The example uses `Productions/`. A separate new-manga test can choose an external story folder and approve
+access if Codex asks. Verify the story files appear there while Codex stays in the kit workspace.
 
 ## 3. Full run (optional, 1–2 hours)
 
@@ -72,7 +76,7 @@ Continue the first try through style, Image Board, storyboard, G3 and G4: the do
 
 Update from a **real older release**, installed by its own setup prompt, so its `kit.json` and archive match: for
 example install `v0.1.0-rc2`, make a production with a **saved MangaLoft document** (past G1: a G1 record alone has
-no document to reopen), then update to `v0.1.0-rc4`. The first candidate with matching installed metadata is `rc2`.
+no document to reopen), then update to `v0.1.0-rc5`. The first candidate with matching installed metadata is `rc2`.
 
 1. Edit one kit file by hand (for example a line in `START HERE.md`).
 2. Paste the setup prompt for the release under test. Pass when Codex downloads and verifies the new kit into a

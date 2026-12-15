@@ -6,10 +6,10 @@ may not be technical. You do the technical work; they do only the steps that nee
 The artist starts with a prompt that names this file **at one release tag**:
 
 > Help me set up the MangaLoft Production Kit. Follow
-> https://github.com/codelynx/mangaloft-production-kit/blob/v0.1.0-rc4/SETUP.md step by step, and tell me whenever I
+> https://github.com/codelynx/mangaloft-production-kit/blob/v0.1.0-rc5/SETUP.md step by step, and tell me whenever I
 > need to click something.
 
-**The tag in that address is the release you install** (`v0.1.0-rc4` above). Read it from the address you were given and
+**The tag in that address is the release you install** (`v0.1.0-rc5` above). Read it from the address you were given and
 use it everywhere below as `<tag>`. Never install a different release, and never look for a newer one, unless the
 artist asks for an update in so many words. If they ask, see section 6.
 
@@ -83,21 +83,24 @@ page only to look at it.
    Reuse an existing matching entry. If one differs, explain the old and new addresses and let the artist
    edit it in settings. After a new or changed global entry, restart Codex and check again from the kit.
 
-## 4. Next: the first try
+## 4. Finish the connection check
 
-Give a single next step and wait for the artist. On desktop, have them choose **File ▸ Open Folder…**, select
-the actual kit folder, and choose **Trust folder** if asked. Give the full path as a separate line. CLI users
-open Terminal in the kit folder and run `codex`; see **Get started** in `START HERE.md` for the Finder route.
-A kit that loads its own connection at startup can use a new chat in that folder.
+Tell the artist “The kit is installed. This folder is your manga workspace. Come back to it for every story.”
+Give the actual path on a line of its own. On desktop, the next action is **File ▸ Open Folder…**. They select
+that folder and choose **Trust folder** if asked. Explain that the setup chat stays where it started and that
+the artist should switch to the new chat in the opened workspace. If they cannot find the folder in the picker,
+have them press **⌘⇧G** and paste the path you gave them. CLI users open Terminal in that folder and run `codex`;
+see **Set up once** in `START HERE.md` for the Finder route.
 
-Then ask them to paste the combined connection check, Python check and sample story prompt from **Get started**
-in `START HERE.md`. If they requested help in a different language, tell them they can write or translate the
-prompt in that language. Confirm the live MangaLoft build and tool contract before starting. If the connection
-fails, help with section 3 before starting the story. No document is required for the connection check.
+Give the artist the connection-only prompt from **Set up once** in `START HERE.md`, in their language. If
+they reply in the old setup chat, check the current directory. When it is still outside the workspace, give
+only the next step to open or switch to the workspace. In the workspace chat, verify the current directory,
+call MangaLoft's `read_guide`, and report the live build and tool contract. A direct HTTP response outside
+the workspace doesn't establish that Codex loaded the workspace connection. If it fails, use section 3.
 
-For the agent in the kit chat: Python 3 is checked with `python3 --version`. On a new Mac this may open a
-**Command Line Developer Tools** dialog. The artist chooses **Install** and tells you when it finishes. The
-first try needs Python. Downloading the kit and configuring the connection do not.
+Once the connection is verified, say “Setup is complete. You can start a new manga or continue an existing one
+whenever you're ready.” Stop there. Setup doesn't check Python, ask creative questions or a story destination,
+or create story files. Point to the separate prompts in `START HERE.md`, including the optional example.
 
 ## 5. Update an installed kit
 
