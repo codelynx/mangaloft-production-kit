@@ -15,6 +15,7 @@ step. Made by MangaLoft for use with Codex. Independently published and unaffili
 | `docs/design/manga-production-playbook.md` | The production playbook: gates, self-review, lettering, translations |
 | `docs/design/agent-interface-manga-building-guide.md` | Building native MangaLoft pages through the agent interface |
 | `Productions/` | Where your productions go (never part of the kit's history) |
+| `docs/release-test.md` | The clean-Mac test run before each release |
 | `kit.json` | Kit version and the MangaLoft build, tool contract and client it was tested with |
 
 ## Forks and contributions
