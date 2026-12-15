@@ -15,16 +15,20 @@ Made by MangaLoft for use with Codex. Independently published and unaffiliated w
 
 ## Connect MangaLoft to Codex (once)
 
-1. In MangaLoft choose **MangaLoft ▸ Settings ▸ AI Agents**, turn on **Allow AI agents to connect**, then choose
-   **Copy Connection Settings**.
-2. In Codex desktop, open **Plugins ▸ MCPs**. Reuse the `mangaloft` entry if it already exists. Otherwise choose
-   **Add**, name it `mangaloft`, choose **Streamable HTTP**, paste the URL from MangaLoft, save, and restart Codex.
+1. In MangaLoft choose **MangaLoft ▸ Settings…**. In the **AI Agents** section at the bottom, turn on **Allow AI
+   agents to connect**, then choose **Copy Connection Settings**. What it copies is a small settings block; the
+   address is its `url`, usually `http://127.0.0.1:47615/mcp`.
+2. In Codex desktop's settings, open **Plugins** and the **MCPs** tab. Reuse the `mangaloft` entry if it already
+   exists. Otherwise choose **Add**, name it `mangaloft`, choose **Streamable HTTP**, paste that address, save, and
+   restart Codex.
 
 **After each MangaLoft launch**, turn **Allow AI agents to connect** on again: MangaLoft turns it off when it starts.
 
 ## First try (about ten minutes, no images)
 
-1. Open the folder containing this guide in Codex desktop and start a new chat.
+1. In Codex desktop choose **File ▸ Open Folder…**, select the folder containing this guide and choose **Open**.
+   When asked **Trust this folder?**, choose **Trust folder**: Codex loads the kit's skill only from a trusted folder.
+   A new chat opens for that folder.
 2. Ask “Check the MangaLoft connection.” You can do this before opening a document. Codex should report the build
    and tool contract, for example “MangaLoft 1.3.0 (46), tool contract 8.”
 3. Paste:

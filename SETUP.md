@@ -54,17 +54,27 @@ If the installed kit is older than `<tag>`, tell the artist both versions and as
 
 Nothing outside the temporary folder changes until step 5.
 
+**Network access.** Codex often runs commands in a sandbox without network, so the first `curl` can fail with
+`Could not resolve host`. Then ask once to run the same command with network access, saying in one line what it
+downloads. If that is refused or not possible, **the artist downloads the files**, in one step: give them
+`https://github.com/codelynx/mangaloft-production-kit/releases/tag/<tag>` and ask them to download **both** files
+under **Assets**, the one ending in `.zip` and the one ending in `.zip.sha256` (not **Source code**), into
+**Downloads**. Copy both from `~/Downloads` into the temporary folder and continue at step 2, checksum first. If the
+browser renamed the checksum file (for example `.sha256.txt`), use it as it is. Never send the artist to the release
+page only to look at it.
+
 ## 3. Connect MangaLoft to Codex
 
 The connection works when MangaLoft answers at the address Codex has. Check it even when a `mangaloft` entry already
 exists: the entry can be stale, and MangaLoft turns **Allow AI agents to connect** off each time it starts.
 
-1. Ask the artist to open **MangaLoft**, choose **MangaLoft ▸ Settings…**, open **AI Agents** and make sure **Allow AI
-   agents to connect** is on. The first time, MangaLoft explains what an agent can see; they choose **Allow
+1. Ask the artist to open **MangaLoft** and choose **MangaLoft ▸ Settings…**. Settings is one page: the **AI Agents**
+   section is at the bottom (there is no tab to click). Ask them to make sure **Allow AI agents to connect** is on. The first time, MangaLoft explains what an agent can see; they choose **Allow
    Connections**. Tell them MangaLoft turns this switch off each time it starts, so they turn it on again whenever
    they work with Codex.
-2. Ask them to choose **Copy Connection Settings** and paste the result into the chat. Use the address they paste;
-   it is usually `http://127.0.0.1:47615/mcp`.
+2. Ask them to choose **Copy Connection Settings** and paste the result into the chat. It is a settings block
+   (`{"mcpServers": {"mangaloft": {"type": "http", "url": …}}}`); the address is its `url`, usually
+   `http://127.0.0.1:47615/mcp`.
 3. **Check that MangaLoft answers** at that address:
    `curl -s -m 5 -X POST <address> -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"kit-setup","version":"1"}}}'`
    A working MangaLoft answers with `mangaloft/toolContractVersion`. If it doesn't, the switch is usually off: ask
@@ -75,8 +85,10 @@ exists: the entry can be stale, and MangaLoft turns **Allow AI agents to connect
    new one, and replace it only after they agree. If there is no entry, add one.
 6. **Shortcut, optional:** `codex mcp add mangaloft --url <address>` (after `codex mcp remove mangaloft` when
    replacing). If `codex` isn't found, the command is refused, or it fails, don't retry: go straight to step 7.
-7. **Otherwise, guide the artist**, one step at a time: in Codex, open **Plugins ▸ MCPs**, choose **Add** (or open the
-   existing `mangaloft` entry), name `mangaloft`, type **Streamable HTTP**, paste the address, **Save**.
+7. **Otherwise, guide the artist**, one step at a time: in Codex's settings, open **Plugins** and the **MCPs** tab,
+   choose **Add** (or open the existing `mangaloft` entry), name `mangaloft`, type **Streamable HTTP**, paste the
+   address, **Save**. Write the address out for them on its own line to copy: what they copied from MangaLoft is the
+   whole settings block, not the address.
 
 A new or changed entry needs a Codex restart (section 4).
 
@@ -85,9 +97,11 @@ A new or changed entry needs a Codex restart (section 4).
 Give the artist these, written out in full. **If section 3 added or changed the entry**, this chat ends with a
 restart, so give them **before** they quit:
 
-1. Only after a new or changed entry: "Quit Codex (**Codex ▸ Quit Codex**) and open it again."
-2. "Open the folder **<name of the kit folder>** as your project, and start a new chat there." Give the full `<kit>`
-   path, as it really is.
+1. Only after a new or changed entry: "Quit Codex (**⌘Q**) and open it again."
+2. How to open the kit as the project: "Choose **File ▸ Open Folder…**, select **<name of the kit folder>** in
+   **<its parent folder>** and choose **Open**. When asked **Trust this folder?**, choose **Trust folder**: Codex
+   loads the kit's skill only from a trusted folder. A new chat opens for that folder." Give the full `<kit>` path,
+   as it really is.
 3. The exact next prompt, to paste in that chat:
    > Check the MangaLoft connection. Then check that Python 3 works, and help me install it if it doesn't.
 4. "Then follow **First try** in `START HERE.md`."
