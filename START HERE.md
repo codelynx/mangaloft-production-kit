@@ -6,36 +6,36 @@ keeps the records and builds real MangaLoft pages you can keep editing.
 
 Made by MangaLoft for use with Codex. Independently published and unaffiliated with OpenAI.
 
-## What you need
+## Get started
 
-- A Mac with **MangaLoft 1.3 or later** from the App Store. Editing is free; **exporting needs MangaLoft Plus**.
-- The **Codex desktop app** and **Python 3** for the first try.
-- After G1, you'll need **image generation** for the art and **Pillow** for the review sheets. If Codex reports Pillow
-  missing, ask it to help install Pillow for the Python interpreter it uses.
+You need a Mac with **MangaLoft 1.3 or later** and a current **Codex desktop app** or **Codex CLI**. Unzip the kit
+and keep the whole folder together. If you want Codex to download or update it for you, use the setup prompt in
+the [README](README.md).
 
-## Connect MangaLoft to Codex (once)
+1. In MangaLoft, open **Settings…**. At the bottom, under **AI Agents**, turn on **Allow AI agents to connect**.
+   On first use, read the notice and choose **Allow Connections** if you agree. Turn the switch on again after
+   each MangaLoft launch.
+2. In Codex desktop, choose **File ▸ Open Folder…**, select the whole **MangaLoft Production Kit** folder, and
+   choose **Trust folder** when asked. If you use Codex CLI, open the kit folder in Finder, Control-click it, and
+   choose **New Terminal at Folder** under **Services** if shown. Then type `codex` and press Return. If you
+   already have Terminal open, type `cd ` (including the space), drag the kit folder into Terminal, press Return,
+   then type `codex` and press Return. Trust the kit folder if Codex asks.
+3. Paste this into Codex:
 
-1. In MangaLoft choose **MangaLoft ▸ Settings…**. In the **AI Agents** section at the bottom, turn on **Allow AI
-   agents to connect**, then choose **Copy Connection Settings**. What it copies is a small settings block; the
-   address is its `url`, usually `http://127.0.0.1:47615/mcp`.
-2. In Codex desktop's settings, open **Plugins** and the **MCPs** tab. Reuse the `mangaloft` entry if it already
-   exists. Otherwise choose **Add**, name it `mangaloft`, choose **Streamable HTTP**, paste that address, save, and
-   restart Codex.
+   > Check the MangaLoft connection for this kit and tell me the app version and tool contract. Help me if it
+   > doesn't connect. Check that Python 3 works. Then use the `mangaloft-production` skill. I want a two-page
+   > comedy manga in English, read left to right, about a cat who guards a goldfish bowl from a very patient
+   > seagull. Leave the art style open. Show me the setup card, then the story direction, and stop at G1.
+   > Talk to me in the language I use.
 
-**After each MangaLoft launch**, turn **Allow AI agents to connect** on again: MangaLoft turns it off when it starts.
+The kit includes the usual MangaLoft address. If the connection works, you can go straight to the setup card.
+No document needs to be open for the connection check. A successful check reports the app version and tool
+contract, for example “MangaLoft 1.3.0 (46), tool contract 8.” If your Mac offers to install the **Command Line
+Developer Tools** for Python, choose **Install** and tell Codex when it finishes.
 
-## First try (about ten minutes, no images)
-
-1. In Codex desktop choose **File ▸ Open Folder…**, select the folder containing this guide and choose **Open**.
-   When asked **Trust this folder?**, choose **Trust folder**: Codex loads the kit's skill only from a trusted folder.
-   A new chat opens for that folder.
-2. Ask “Check the MangaLoft connection.” You can do this before opening a document. Codex should report the build
-   and tool contract, for example “MangaLoft 1.3.0 (46), tool contract 8.”
-3. Paste:
-
-   > Use the `mangaloft-production` skill. I want a two-page comedy manga in English, read left to right, about a
-   > cat who guards a goldfish bowl from a very patient seagull. Leave the art style open. Show me the setup card,
-   > then the story direction, and stop at G1.
+The first try takes about ten minutes and generates no images. After G1, you'll need image generation for the
+art and Pillow for the review sheets. Ask Codex to help install Pillow if needed. Editing is free. Exporting
+requires **MangaLoft Plus**.
 
 Codex shows a setup card (paper, colour, direction, lettering, style) and waits for your answers, then the story
 direction. That is G1, the first approval. Reply with changes or approval, and it continues: art style, an image
@@ -64,7 +64,16 @@ from the new kit. Copy its `kit.json` as well. Start a new Codex chat in your cu
 
 ## Help
 
-If Codex can't find MangaLoft: check that **Allow AI agents to connect** is on, that the `mangaloft` entry exists in
-Codex, and that its URL matches **Copy Connection Settings** in MangaLoft. If the connection works but Codex can't
-edit your document, check **File ▸ AI Agent Access ▸ Can Read and Edit**. The full guide is
-[the production playbook](docs/design/manga-production-playbook.md).
+**Codex can't connect.** Check that **Allow AI agents to connect** is on and that you opened and trusted the
+whole kit folder. If it still can't connect, choose **Copy Connection Settings** in MangaLoft and paste the
+settings block into Codex. Ask it to check the address and fix the connection for this kit. After a setting
+changes, open a new chat in the kit folder for Codex to load it.
+
+**Set it up by hand.** In Codex desktop settings, open **Plugins** and the **MCPs** tab. Reuse an existing
+`mangaloft` entry if it has the correct address. Otherwise add or edit the entry named `mangaloft`, choose
+**Streamable HTTP**, and paste the `url` from MangaLoft's settings block. Save and restart Codex. If the kit's
+connection still has a different address, ask Codex to update it to match. CLI users can ask Codex to set
+the address for the kit from its folder.
+
+**Codex connects but can't edit.** Check **File ▸ AI Agent Access ▸ Can Read and Edit** in the document.
+See the [production playbook](docs/design/manga-production-playbook.md) for the full workflow.

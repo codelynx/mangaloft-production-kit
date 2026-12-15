@@ -6,10 +6,10 @@ may not be technical. You do the technical work; they do only the steps that nee
 The artist starts with a prompt that names this file **at one release tag**:
 
 > Help me set up the MangaLoft Production Kit. Follow
-> https://github.com/codelynx/mangaloft-production-kit/blob/v0.1.0/SETUP.md step by step, and tell me whenever I
+> https://github.com/codelynx/mangaloft-production-kit/blob/v0.1.0-rc4/SETUP.md step by step, and tell me whenever I
 > need to click something.
 
-**The tag in that address is the release you install** (`v0.1.0` above). Read it from the address you were given and
+**The tag in that address is the release you install** (`v0.1.0-rc4` above). Read it from the address you were given and
 use it everywhere below as `<tag>`. Never install a different release, and never look for a newer one, unless the
 artist asks for an update in so many words. If they ask, see section 6.
 
@@ -65,53 +65,39 @@ page only to look at it.
 
 ## 3. Connect MangaLoft to Codex
 
-The connection works when MangaLoft answers at the address Codex has. Check it even when a `mangaloft` entry already
-exists: the entry can be stale, and MangaLoft turns **Allow AI agents to connect** off each time it starts.
-
-1. Ask the artist to open **MangaLoft** and choose **MangaLoft ▸ Settings…**. Settings is one page: the **AI Agents**
-   section is at the bottom (there is no tab to click). Ask them to make sure **Allow AI agents to connect** is on. The first time, MangaLoft explains what an agent can see; they choose **Allow
-   Connections**. Tell them MangaLoft turns this switch off each time it starts, so they turn it on again whenever
-   they work with Codex.
-2. Ask them to choose **Copy Connection Settings** and paste the result into the chat. It is a settings block
-   (`{"mcpServers": {"mangaloft": {"type": "http", "url": …}}}`); the address is its `url`, usually
-   `http://127.0.0.1:47615/mcp`.
-3. **Check that MangaLoft answers** at that address:
-   `curl -s -m 5 -X POST <address> -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"kit-setup","version":"1"}}}'`
-   A working MangaLoft answers with `mangaloft/toolContractVersion`. If it doesn't, the switch is usually off: ask
-   the artist to check it, then try once more.
-4. If a `mangaloft` entry **already has that address** and MangaLoft answered, the connection is ready and nothing
-   changed: **no restart is needed.** Go to section 4 and say so.
-5. If the entry has a **different** address, tell the artist the old and the new one and that MangaLoft now uses the
-   new one, and replace it only after they agree. If there is no entry, add one.
-6. **Shortcut, optional:** `codex mcp add mangaloft --url <address>` (after `codex mcp remove mangaloft` when
-   replacing). If `codex` isn't found, the command is refused, or it fails, don't retry: go straight to step 7.
-7. **Otherwise, guide the artist**, one step at a time: in Codex's settings, open **Plugins** and the **MCPs** tab,
-   choose **Add** (or open the existing `mangaloft` entry), name `mangaloft`, type **Streamable HTTP**, paste the
-   address, **Save**. Write the address out for them on its own line to copy: what they copied from MangaLoft is the
-   whole settings block, not the address.
-
-A new or changed entry needs a Codex restart (section 4).
+1. Ask the artist to open **MangaLoft ▸ Settings…** and turn on **Allow AI agents to connect** in the **AI Agents**
+   section at the bottom. On first use, they read the notice and choose **Allow Connections** if they agree.
+   Only ask if the artist has not already enabled it. MangaLoft turns the switch off each time it starts.
+2. If the installed kit has its own `.codex/config.toml` defining `mangaloft`, use that connection for the kit.
+   Continue to section 4. The connection is loaded when the artist opens and trusts the kit folder.
+   Verify it in the chat opened from that folder. An existing entry outside the kit can make a check in the
+   installation chat pass even when the project connection is unavailable.
+3. For a kit without the project configuration, or if the project connection fails after the folder is trusted,
+   ask the artist to choose **Copy Connection Settings** in MangaLoft and paste the block. Read only
+   `mcpServers.mangaloft.url`. Accept a local HTTP address at `127.0.0.1` with an explicit port and the `/mcp`
+   path. Keep the verified address in the kit's `mcp_servers.mangaloft` configuration. Explain the change
+   before writing it, preserve any other settings, and open a new chat in the kit folder to verify it.
+4. If the kit configuration still cannot be loaded, walk the artist through the manual connection in **Help**
+   in `START HERE.md`, one step at a time. If `codex` is available, offer to register the copied address with
+   `codex mcp add mangaloft --url <address>` instead. Ask first because this also affects other folders.
+   Reuse an existing matching entry. If one differs, explain the old and new addresses and let the artist
+   edit it in settings. After a new or changed global entry, restart Codex and check again from the kit.
 
 ## 4. Next: the first try
 
-Give the artist these, written out in full. **If section 3 added or changed the entry**, this chat ends with a
-restart, so give them **before** they quit:
+Give a single next step and wait for the artist. On desktop, have them choose **File ▸ Open Folder…**, select
+the actual kit folder, and choose **Trust folder** if asked. Give the full path as a separate line. CLI users
+open Terminal in the kit folder and run `codex`; see **Get started** in `START HERE.md` for the Finder route.
+A kit that loads its own connection at startup can use a new chat in that folder.
 
-1. Only after a new or changed entry: "Quit Codex (**⌘Q**) and open it again."
-2. How to open the kit as the project: "Choose **File ▸ Open Folder…**, select **<name of the kit folder>** in
-   **<its parent folder>** and choose **Open**. When asked **Trust this folder?**, choose **Trust folder**: Codex
-   loads the kit's skill only from a trusted folder. A new chat opens for that folder." Give the full `<kit>` path,
-   as it really is.
-3. The exact next prompt, to paste in that chat:
-   > Check the MangaLoft connection. Then check that Python 3 works, and help me install it if it doesn't.
-4. "Then follow **First try** in `START HERE.md`."
+Then ask them to paste the combined connection check, Python check and sample story prompt from **Get started**
+in `START HERE.md`. If they requested help in a different language, tell them they can write or translate the
+prompt in that language. Confirm the live MangaLoft build and tool contract before starting. If the connection
+fails, help with section 3 before starting the story. No document is required for the connection check.
 
-Codex answers the next prompt with the MangaLoft version and tool contract, for example "MangaLoft 1.3.0 (46), tool
-contract 8". If it can't reach MangaLoft, **Allow AI agents to connect** is usually off.
-
-For the agent in that next chat: Python 3 is checked with `python3 --version`. On a new Mac this may open a dialog
-offering the **Command Line Developer Tools**: the artist chooses **Install**, waits until it finishes, and you check
-again. The first try needs Python; nothing before it does, so don't run `python3` during setup.
+For the agent in the kit chat: Python 3 is checked with `python3 --version`. On a new Mac this may open a
+**Command Line Developer Tools** dialog. The artist chooses **Install** and tells you when it finishes. The
+first try needs Python. Downloading the kit and configuring the connection do not.
 
 ## 5. Update an installed kit
 
@@ -120,8 +106,9 @@ Only when the installed kit is older than `<tag>` **and** the artist agreed.
 1. Do section 2, steps 1–3: download, verify and unzip `<tag>` into a temporary folder. Nothing changes yet.
 2. **Find edited kit files.** Read `releaseTag` from the installed `kit.json` and download that release's ZIP the same
    way (verified) into the temporary folder as `<temp>/old`. A kit file the artist edited is one whose installed copy
-   differs from its copy in `old`. If the old release can't be found, treat every kit file that differs from the new
-   one as possibly edited.
+   differs from its copy in `old`. If the new ZIP introduces a path that already exists locally, treat the installed
+   file as an edit even if the old ZIP had no such path. This includes an artist's existing `.codex/config.toml`.
+   If the old release can't be found, treat every kit file that differs from the new one as possibly edited.
 3. If any kit file was edited, list them and ask before overwriting: keep a copy beside it (`<name>.mine`), or skip it.
 4. Replace in place **only the kit's own files**: the files the new ZIP contains outside `Productions/`, plus delete
    files the old release had and the new one doesn't (ask first if one was edited). **Never touch `Productions/`**:

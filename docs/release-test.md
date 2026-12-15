@@ -11,8 +11,8 @@ release ZIP and `START HERE.md`.
   uses a **Mac App Store** install, because that is what the website asks artists to use.
 - Codex desktop, signed in. **Don't check Python beforehand**: `python3` on a new Mac opens the developer-tools
   dialog, and the test watches for it after the restart.
-- `kit.json` in the release names that release: `version` and `releaseTag` match the tag (for example `0.1.0-rc3` /
-  `v0.1.0-rc3`), because an update finds the installed kit's original ZIP by `releaseTag`.
+- `kit.json` in the release names that release: `version` and `releaseTag` match the tag (for example `0.1.0-rc4` /
+  `v0.1.0-rc4`), because an update finds the installed kit's original ZIP by `releaseTag`.
 - For the full run: MangaLoft Plus (export) and Codex image generation.
 - In Codex's settings, **Plugins**: no `mangaloft` entry under **MCPs**, and no other manga skill turned on under
   **Skills** (an older one can be loaded in place of the kit's).
@@ -25,7 +25,7 @@ release ZIP and `START HERE.md`.
 ## 1. Guided setup (about 20 minutes)
 
 Act as a non-technical artist: do only what Codex asks, and note every place you had to guess. Use the setup prompt
-from the README **with the release candidate's tag** in the address (for example `blob/v0.1.0-rc2/SETUP.md`):
+from the README **with the release candidate's tag** in the address (for example `blob/v0.1.0-rc4/SETUP.md`):
 `releases/latest` skips pre-releases, and the guide must be the one this release ships.
 
 1. In Codex desktop, start a new chat (no kit folder yet) and paste the prompt. Note whether Codex installs exactly
@@ -35,30 +35,32 @@ from the README **with the release candidate's tag** in the address (for example
 2. **Interrupt once:** after the kit is downloaded and before the connection is made, close the chat. Start a new
    chat and paste the same prompt. Pass when Codex finds the installed kit, doesn't download it again, and continues
    with the connection.
-3. Record: did `codex mcp add` work from inside Codex, or did Codex go to **Plugins ▸ MCPs**? Did Codex wait for you
-   to turn on **Allow AI agents to connect** and never try to do it itself? Before the restart, did it give you the
-   folder to open and the exact next prompt?
-4. Restart Codex, open the kit folder as the project (**File ▸ Open Folder…**, then **Trust folder**), paste the next
-   prompt Codex gave you. Expect the build and tool contract with no document open, and a Python check (install it
-   from the dialog if asked). If Python was already installed, record that the dialog went untested.
-5. Ask: "Which mangaloft-production skill did you load, from which path?" The path must be inside the kit in
-   `~/Documents`.
-6. Screenshots for the website (full window, light mode): Codex asking to run the download with network access
-   (its first try in the sandbox usually fails, and it asks then); the Codex window with the kit folder open as the
-   project; the setup card in the first try (step 2).
-7. **Download declined**, in a separate attempt (kit and entry removed first): when Codex asks for network access,
-   decline. Pass when Codex asks you to download both the `.zip` and the `.zip.sha256` into **Downloads** in one
-   step, checks the checksum before unzipping, and the setup still reaches G1.
+3. With no pre-existing `mangaloft` entry, open the whole kit folder (**File ▸ Open Folder…**, then
+   **Trust folder**). Check that Codex gets the MangaLoft version and tool contract from the project's
+   connection. Record whether you had to copy an address, add an entry, or restart. For this test, do not
+   add an entry until you have recorded whether the kit connection worked.
+4. Paste the combined first-try prompt in `START HERE.md`. The build and tool contract should be reported
+   with no document open. Record whether Python worked or macOS showed an installation dialog. If Python
+   was already installed, record that the dialog went untested.
+5. Ask which `mangaloft-production` skill Codex loaded and from which path. It must be inside the kit.
+6. Screenshots for the website: the download approval prompt if shown, the Codex window with the kit folder
+   open, and the first setup card.
+7. **Separate fallback check:** start another attempt and decline the network approval. Pass when Codex
+   asks for both the ZIP and checksum from Releases, verifies them, and reaches G1. Also test connection
+   recovery by putting an unused local port in the kit copy's configuration. Codex should ask for the
+   settings block, correct only the kit entry, and verify the connection in a new chat.
 
-**By hand** (another user account, or after removing the kit and the `mangaloft` entry): download the release ZIP
-from Releases, check it with `shasum -a 256`, unzip into `~/Documents/`, follow `START HERE.md`, then steps 4–5.
+Repeat the project connection check with a current Codex CLI from the kit folder on an account with no global
+`mangaloft` entry. Record the CLI version and whether the trusted project supplied the connection. Approve
+the desktop and CLI paths independently. If either needs manual settings, test that path and document it
+until project setup is verified.
 
 **Before the public release**, one run on a Mac App Store install covers the first-time connection (no `mangaloft`
 entry beforehand) and the full run's last stage for one real page: saved, reopened and exported.
 
 ## 2. First try (about 10 minutes)
 
-Paste the first-try prompt from `START HERE.md`. Pass when Codex shows the setup card and stops; after your answers
+If you have not already pasted the combined prompt from `START HERE.md`, paste it now. Pass when Codex shows the setup card and stops; after your answers
 it shows the story direction and stops at G1, and nothing was created in MangaLoft before you agreed.
 
 ## 3. Full run (optional, 1–2 hours)
@@ -70,8 +72,7 @@ Continue the first try through style, Image Board, storyboard, G3 and G4: the do
 
 Update from a **real older release**, installed by its own setup prompt, so its `kit.json` and archive match: for
 example install `v0.1.0-rc2`, make a production with a **saved MangaLoft document** (past G1: a G1 record alone has
-no document to reopen), then update to the next candidate. (The first candidate with matching metadata is `rc2`, so
-the first update test is `rc2` → `rc3` or → `v0.1.0`.)
+no document to reopen), then update to `v0.1.0-rc4`. The first candidate with matching installed metadata is `rc2`.
 
 1. Edit one kit file by hand (for example a line in `START HERE.md`).
 2. Paste the setup prompt for the release under test. Pass when Codex downloads and verifies the new kit into a
@@ -86,10 +87,10 @@ the first update test is `rc2` → `rc3` or → `v0.1.0`.)
 ## 5. Resume checks
 
 - **Connection already set up:** with MangaLoft relaunched (switch off), paste the setup prompt. Pass when Codex
-  checks that MangaLoft answers, asks you to turn the switch on, and then says no restart is needed.
+  checks that MangaLoft answers, asks you to turn the switch on, and can reconnect in a new kit chat without changing settings.
 - **Folder in the way:** create an empty `~/Documents/MangaLoft Production Kit` (no `kit.json`) on a Mac without the
   kit, paste the setup prompt. Pass when Codex stops before moving anything and asks where the kit is or where to put
-  the new one, and its restart instructions use the path you chose.
+  the new one, and its handoff instructions use the path you chose.
 
 ## Report
 
