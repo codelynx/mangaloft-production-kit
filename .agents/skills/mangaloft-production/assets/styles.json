@@ -1,0 +1,187 @@
+{
+  "schemaVersion": 1,
+  "about": "MangaLoft art-style list, independently written and attributed: names and prompts are MangaLoft's own, written from visual traits; source credits the look each one follows. Not part of, or endorsed by, Style Atlas or Open Style Atlas. Edit freely; see CUSTOMIZING.md.",
+  "previewSubject": "A teenage girl with a short bob haircut, wearing a school blazer and carrying a shoulder bag, holds a closed umbrella and stands at a quiet street corner beside a small shop window. Three-quarter view, waist-up, daylight, a few rooftops and a utility pole behind her. Single image, no text, no speech balloons.",
+  "styles": [
+    {
+      "id": "bw-shonen-screentone",
+      "name": "Shonen screentone",
+      "output": "bw",
+      "looksLike": "Bold black ink, crisp dot screentone, energetic faces and solid blacks.",
+      "goodFor": "action, adventure, comedy, sports",
+      "prompt": "Black-and-white manga page art in a weekly shonen magazine look. Confident brush-pen contours with clear thick-and-thin variation, solid black hair and clothing masses, mechanical dot screentone for mid-tones, bright white highlights, expressive eyes and simple noses, clean speed of line. Pure black ink and screentone on white, no gray painting, no color.",
+      "source": "after Style Atlas #6 by SSSS⚡CRYPTOMAN, https://style-atlas-100.sssscryptoman.chatgpt.site/ (black-and-white shonen manga with screentone)",
+      "preview": {
+        "file": "styles/bw-shonen-screentone.jpg",
+        "promptSha256": "79dbf00522e2cf596b772bb0e4fecaaec5610ae1a397dc67a3299e3ffea7bd57",
+        "generated": "2026-12-13",
+        "model": "ChatGPT image generation via Codex (model not reported)"
+      }
+    },
+    {
+      "id": "bw-shojo-whiteout",
+      "name": "Shojo white-out",
+      "output": "bw",
+      "looksLike": "Fine delicate lines, white highlights cut into tone, airy and soft.",
+      "goodFor": "romance, quiet drama, school stories",
+      "prompt": "Black-and-white shojo manga art. Very fine, even pen lines, large luminous eyes with layered highlights, flowing hair drawn in many thin strands, soft gradient and dot screentone with white-out sparkles and petals scratched out of the tone, airy open backgrounds. Black ink and screentone on white, no color.",
+      "source": "after Style Atlas #172 by SSSS⚡CRYPTOMAN, https://style-atlas-100.sssscryptoman.chatgpt.site/ (shojo manga, white-out and screentone)",
+      "preview": {
+        "file": "styles/bw-shojo-whiteout.jpg",
+        "promptSha256": "18aabb84dd5d29e6c4f880ed4629536af4c4318535d1e9cff3f808e9beefd426",
+        "generated": "2026-12-13",
+        "model": "ChatGPT image generation via Codex (model not reported)"
+      }
+    },
+    {
+      "id": "bw-gekiga-shadow",
+      "name": "Gekiga shadow",
+      "output": "bw",
+      "looksLike": "Heavy solid blacks, realistic faces, hard dramatic lighting.",
+      "goodFor": "crime, horror, serious drama, period stories",
+      "prompt": "Black-and-white gekiga comic art. Realistic adult anatomy and faces, rough expressive brush lines, large areas of solid black shadow with hard edges, strong single-source lighting, minimal screentone, gritty hatching in the background. Pure black ink on white, no gray painting, no color.",
+      "source": "after Style Atlas #171 by SSSS⚡CRYPTOMAN, https://style-atlas-100.sssscryptoman.chatgpt.site/ (black-and-white gekiga with solid shadows)",
+      "preview": {
+        "file": "styles/bw-gekiga-shadow.jpg",
+        "promptSha256": "decba2cf52fb56a7ee07bd1e7ecc6aed1005e638f14f38cfcb7c2389bd78ec3c",
+        "generated": "2026-12-13",
+        "model": "ChatGPT image generation via Codex (model not reported)"
+      }
+    },
+    {
+      "id": "bw-seinen-real",
+      "name": "Seinen realism",
+      "output": "bw",
+      "looksLike": "Natural proportions, restrained expressions, detailed but calm.",
+      "goodFor": "slice of life, workplace, grounded adult stories",
+      "prompt": "Black-and-white seinen manga art. Natural adult proportions and believable bone structure, restrained facial expressions, steady medium-weight pen lines, careful cross-hatching and fine dot screentone for form, detailed but uncluttered backgrounds. Black ink and screentone on white, no color.",
+      "source": "after Style Atlas #123 by SSSS⚡CRYPTOMAN, https://style-atlas-100.sssscryptoman.chatgpt.site/ (seinen manga, realistic build; black-and-white adaptation)",
+      "preview": {
+        "file": "styles/bw-seinen-real.jpg",
+        "promptSha256": "30c8a5afc0746553fb454801ddbb6f8a6b5d787a1b2c47d54c1d09090e8a775b",
+        "generated": "2026-12-13",
+        "model": "ChatGPT image generation via Codex (model not reported)"
+      }
+    },
+    {
+      "id": "bw-retro-gag",
+      "name": "Retro gag",
+      "output": "bw",
+      "looksLike": "Round bouncy shapes, big simple faces, thick even outlines.",
+      "goodFor": "slapstick, short gags, children's comedy",
+      "prompt": "Black-and-white 1970s gag manga art. Round, bouncy, simplified bodies with big heads, dot eyes and wide mouths, thick even outlines, flat solid blacks, almost no screentone, exaggerated motion marks and sweat drops. Black ink on white, no color.",
+      "source": "after Style Atlas #22 by SSSS⚡CRYPTOMAN, https://style-atlas-100.sssscryptoman.chatgpt.site/ (1970s gag manga, round forms; black-and-white adaptation)",
+      "preview": {
+        "file": "styles/bw-retro-gag.jpg",
+        "promptSha256": "a0068defcd5b78f635f6a99401174b9a5a39e7cb8c6e949a95914413cb71efe3",
+        "generated": "2026-12-13",
+        "model": "ChatGPT image generation via Codex (model not reported)"
+      }
+    },
+    {
+      "id": "colour-shonen-cover",
+      "name": "Shonen colour cover",
+      "output": "colour",
+      "looksLike": "Punchy saturated colour, cel shading, sharp ink lines.",
+      "goodFor": "colour openings, covers, action",
+      "prompt": "Full-colour shonen manga cover illustration. Sharp black ink outlines, two-step cel shading with hard shadow edges, saturated primary and secondary colors, a bright rim light, dynamic but readable pose, clean flat background shapes.",
+      "source": "after Style Atlas #121 by SSSS⚡CRYPTOMAN, https://style-atlas-100.sssscryptoman.chatgpt.site/ (shonen manga colour frontispiece)",
+      "preview": {
+        "file": "styles/colour-shonen-cover.jpg",
+        "promptSha256": "2b28a55f336e2b08a38eec6abf69b435c6a349c89f2031b2408109a0fd49f0f3",
+        "generated": "2026-12-13",
+        "model": "ChatGPT image generation via Codex (model not reported)"
+      }
+    },
+    {
+      "id": "colour-shojo-ink",
+      "name": "Shojo colour ink",
+      "output": "colour",
+      "looksLike": "Soft transparent colour inks, pastel blooms, fine lines.",
+      "goodFor": "romance, fantasy, gentle drama",
+      "prompt": "Shojo manga illustration in transparent color ink. Fine brown-black line art, soft pastel washes that bloom and pool at the edges, pink and lavender highlights, floral accents, white paper showing through.",
+      "source": "after Style Atlas #122 by SSSS⚡CRYPTOMAN, https://style-atlas-100.sssscryptoman.chatgpt.site/ (shojo manga, colour ink)",
+      "preview": {
+        "file": "styles/colour-shojo-ink.jpg",
+        "promptSha256": "d12feb7f7b1eec5886a7e6133f7700f277d7f6a20f6926933559088f140acfe7",
+        "generated": "2026-12-13",
+        "model": "ChatGPT image generation via Codex (model not reported)"
+      }
+    },
+    {
+      "id": "colour-webtoon",
+      "name": "Webtoon",
+      "output": "colour",
+      "looksLike": "Clean digital lines, soft gradients, bright screen-friendly colour.",
+      "goodFor": "vertical scrolling episodes, romance, drama",
+      "prompt": "Vertical webtoon panel art. Clean thin digital line art, soft airbrushed shading and gentle gradients, bright screen-friendly colors, simple painted backgrounds with light depth of field, modern character design.",
+      "source": "after Style Atlas #18 by SSSS⚡CRYPTOMAN, https://style-atlas-100.sssscryptoman.chatgpt.site/ (vertical webtoon)",
+      "preview": {
+        "file": "styles/colour-webtoon.jpg",
+        "promptSha256": "344cbfd4a9f08c63bb2310c85d04ee340d921597c80b7b51457c5c5d9eab7243",
+        "generated": "2026-12-13",
+        "model": "ChatGPT image generation via Codex (model not reported)"
+      }
+    },
+    {
+      "id": "colour-spot",
+      "name": "Ink with spot colour",
+      "output": "colour",
+      "looksLike": "Mostly black line art with one or two accent colours.",
+      "goodFor": "mostly-ink pages, mood pieces, limited-colour printing",
+      "prompt": "Manga line art in black ink with limited spot color. The drawing is mainly black lines and white paper, with one or two flat accent colors applied only to key elements such as the umbrella or the bag, no full shading.",
+      "source": "after Style Atlas #135 by SSSS⚡CRYPTOMAN, https://style-atlas-100.sssscryptoman.chatgpt.site/ (line art first, partial colour)",
+      "preview": {
+        "file": "styles/colour-spot.jpg",
+        "promptSha256": "07749fd41db705053b1173f6ec93fe931731638af29785fd5cb212598642c774",
+        "generated": "2026-12-13",
+        "model": "ChatGPT image generation via Codex (model not reported)"
+      }
+    },
+    {
+      "id": "colour-euro-humour",
+      "name": "European humour comic",
+      "output": "colour",
+      "looksLike": "Big-nosed caricature, flat bright colour, uniform clean line.",
+      "goodFor": "humour, all ages, adventure",
+      "prompt": "Franco-Belgian humour comic art. Caricatured proportions with big noses and expressive hands, uniform clean outlines, flat bright colors with no gradients, simple readable backgrounds in the same clear-line manner.",
+      "source": "after Style Atlas #31 by SSSS⚡CRYPTOMAN, https://style-atlas-100.sssscryptoman.chatgpt.site/ (Franco-Belgian caricature)",
+      "preview": {
+        "file": "styles/colour-euro-humour.jpg",
+        "promptSha256": "0c02c80b94645ce35aa8ba5de46463bd2d28182859b841f5b307ee44be7f2593",
+        "generated": "2026-12-13",
+        "model": "ChatGPT image generation via Codex (model not reported)"
+      }
+    },
+    {
+      "id": "colour-us-hero",
+      "name": "American hero comic",
+      "output": "colour",
+      "looksLike": "Muscular forms, heavy black shadows, bold primaries.",
+      "goodFor": "superhero, action, pulp adventure",
+      "prompt": "Classic American comic book art. Strong anatomical forms, heavy feathered black shadows, bold primary colors with halftone dots in the color, dramatic low camera angle, thick confident inking.",
+      "source": "after Style Atlas #32 by SSSS⚡CRYPTOMAN, https://style-atlas-100.sssscryptoman.chatgpt.site/ (classic American comic hero)",
+      "preview": {
+        "file": "styles/colour-us-hero.jpg",
+        "promptSha256": "0f57ffae89a3e2f768a4a91a19e66e0d1a6ff62f0fb600283c54c5fd79fcc2fc",
+        "generated": "2026-12-13",
+        "model": "ChatGPT image generation via Codex (model not reported)"
+      }
+    },
+    {
+      "id": "colour-two-tone-novel",
+      "name": "Two-colour graphic novel",
+      "output": "colour",
+      "looksLike": "Black plus one muted colour, moody, printed feel.",
+      "goodFor": "indie stories, mystery, quiet drama",
+      "prompt": "Graphic novel art printed in two colors: black ink and one muted accent color such as dusty blue. Loose brush lines, flat shapes of the accent color for shadow and atmosphere, slight print texture, restrained moody composition.",
+      "source": "after Style Atlas #35 by SSSS⚡CRYPTOMAN, https://style-atlas-100.sssscryptoman.chatgpt.site/ (two-colour graphic novel)",
+      "preview": {
+        "file": "styles/colour-two-tone-novel.jpg",
+        "promptSha256": "5170ab99bb02f779aa960ff010e1b4c4d4f9936d79f72d760c93db39a59badcf",
+        "generated": "2026-12-13",
+        "model": "ChatGPT image generation via Codex (model not reported)"
+      }
+    }
+  ]
+}

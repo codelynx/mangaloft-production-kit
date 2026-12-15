@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "agentToolContractVersion": 1,
+  "app": {"version": null, "build": null, "toolContract": null, "checkedAt": null},
+  "project": null,
+  "briefRevision": "v001",
+  "settings": {},
+  "currentGate": "G1",
+  "gates": {
+    "G1": {"status": "draft", "decisionId": null},
+    "imageBoard": {"status": "draft", "decisionId": null},
+    "G2": {"status": "draft", "decisionId": null},
+    "sheets": {"status": "draft", "decisionId": null},
+    "G3": {"status": "draft", "decisionId": null},
+    "G4": {"status": "draft", "decisionId": null}
+  },
+  "decisions": [],
+  "pages": [],
+  "references": [],
+  "selectedStoryboards": {},
+  "selectedAttempts": {},
+  "issues": [],
+  "nativeDocuments": [],
+  "deliveries": []
+}

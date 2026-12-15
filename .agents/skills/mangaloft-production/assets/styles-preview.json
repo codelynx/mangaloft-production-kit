@@ -1,0 +1,89 @@
+{
+  "sheet": "7f6d393220d91a73d5cef3ecd05a86028c8c482c804ad65402525a058b3f678b",
+  "styles": [
+    {
+      "id": "bw-shonen-screentone",
+      "name": "Shonen screentone",
+      "image": "28ddf1edf13c1e60db7bd50ee5714593e8f2e2327852672b9087d49dada54310",
+      "model": "ChatGPT image generation via Codex (model not reported)",
+      "generated": "2026-12-13"
+    },
+    {
+      "id": "bw-shojo-whiteout",
+      "name": "Shojo white-out",
+      "image": "e592f1bcc87309d365547c37b497415ca3bf999987cdcd215eee5d9aed70dacc",
+      "model": "ChatGPT image generation via Codex (model not reported)",
+      "generated": "2026-12-13"
+    },
+    {
+      "id": "bw-gekiga-shadow",
+      "name": "Gekiga shadow",
+      "image": "ab7468c7496849104a48da750fe4fcbf4dc7506f87c29efa97214451ff727316",
+      "model": "ChatGPT image generation via Codex (model not reported)",
+      "generated": "2026-12-13"
+    },
+    {
+      "id": "bw-seinen-real",
+      "name": "Seinen realism",
+      "image": "49389fb885e29f133b5c6c2b3b360dda9c4063180029c52463954370ff1d7a4a",
+      "model": "ChatGPT image generation via Codex (model not reported)",
+      "generated": "2026-12-13"
+    },
+    {
+      "id": "bw-retro-gag",
+      "name": "Retro gag",
+      "image": "7db04340da46dd5678afc7cdc8ad97034dbf9c3078a01635b039e93ca9f392e0",
+      "model": "ChatGPT image generation via Codex (model not reported)",
+      "generated": "2026-12-13"
+    },
+    {
+      "id": "colour-shonen-cover",
+      "name": "Shonen colour cover",
+      "image": "a0ecb4b0d2515d0cd0206b974b3e2fe8e0845c7daf35c06064317b53002c9dc7",
+      "model": "ChatGPT image generation via Codex (model not reported)",
+      "generated": "2026-12-13"
+    },
+    {
+      "id": "colour-shojo-ink",
+      "name": "Shojo colour ink",
+      "image": "2970b3f7c63af14aa9c621c69e7c074b8f1d5856fbac7852fb34cf54278fd18d",
+      "model": "ChatGPT image generation via Codex (model not reported)",
+      "generated": "2026-12-13"
+    },
+    {
+      "id": "colour-webtoon",
+      "name": "Webtoon",
+      "image": "1075c33054bac5ed887c0ff01a67f95008c531f3d9512481d4e919f46bb426e9",
+      "model": "ChatGPT image generation via Codex (model not reported)",
+      "generated": "2026-12-13"
+    },
+    {
+      "id": "colour-spot",
+      "name": "Ink with spot colour",
+      "image": "36e21ec9c5673fa32dce99e7d556770b818b928d1aab6a2874667d801eff8e12",
+      "model": "ChatGPT image generation via Codex (model not reported)",
+      "generated": "2026-12-13"
+    },
+    {
+      "id": "colour-euro-humour",
+      "name": "European humour comic",
+      "image": "e7ac3b7adeca45691e54c18b7f64bbc9744a6dd8e825fc6b884ac6c8c4e0c9cd",
+      "model": "ChatGPT image generation via Codex (model not reported)",
+      "generated": "2026-12-13"
+    },
+    {
+      "id": "colour-us-hero",
+      "name": "American hero comic",
+      "image": "78482518f9e1c70b801d792381e4c5532b8715cbd224588cd28fe0288a91aa58",
+      "model": "ChatGPT image generation via Codex (model not reported)",
+      "generated": "2026-12-13"
+    },
+    {
+      "id": "colour-two-tone-novel",
+      "name": "Two-colour graphic novel",
+      "image": "434a9928097794cf8d3690d2bfa7eadfba7331c981e0bb7a1f1fd7863e8335f9",
+      "model": "ChatGPT image generation via Codex (model not reported)",
+      "generated": "2026-12-13"
+    }
+  ]
+}
