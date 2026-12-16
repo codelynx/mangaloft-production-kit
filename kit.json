@@ -1,13 +1,13 @@
 {
   "name": "MangaLoft Production Kit",
-  "version": "0.1.0-rc6",
+  "version": "0.1.0",
   "skill": "mangaloft-production",
-  "releaseTag": "v0.1.0-rc6",
+  "releaseTag": "v0.1.0",
   "tested": {
     "mangaloft": "1.3.0 (46)",
     "toolContract": 8,
     "client": "Codex desktop",
-    "clientVersion": null,
-    "date": null
+    "clientVersion": "ChatGPT 26.1212.21740",
+    "date": "2026-12-16"
   }
 }

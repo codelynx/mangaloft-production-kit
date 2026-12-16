@@ -7,7 +7,7 @@ step. Made by MangaLoft for use with Codex. Independently published and unaffili
 **Artists:** open Codex and paste this, and Codex sets everything up with you:
 
 > Help me set up the MangaLoft Production Kit. Follow
-> https://github.com/codelynx/mangaloft-production-kit/blob/v0.1.0-rc6/SETUP.md step by step, and tell me whenever I need
+> https://github.com/codelynx/mangaloft-production-kit/blob/v0.1.0/SETUP.md step by step, and tell me whenever I need
 > to click something.
 
 Already have the kit? Turn on AI Agents in MangaLoft and run the connection check in [START HERE](START%20HERE.md).
