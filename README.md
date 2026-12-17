@@ -4,7 +4,8 @@ An agent skill and playbook for making editable manga in [MangaLoft](https://man
 art style, character sheets, storyboard, finished pages, lettering and translations, with the artist approving each
 step. Made by MangaLoft for use with Codex. Independently published and unaffiliated with OpenAI.
 
-**Artists:** open Codex and paste this, and Codex sets everything up with you:
+**Artists:** on a Mac, Codex is part of the **ChatGPT desktop app** (ChatGPT.app). Open it, choose **Codex** (not
+ChatGPT) from the menu at the top left, start a new chat and paste this. Codex sets everything up with you:
 
 > Help me set up the MangaLoft Production Kit. Follow
 > https://github.com/codelynx/mangaloft-production-kit/blob/v0.1.0/SETUP.md step by step, and tell me whenever I need
