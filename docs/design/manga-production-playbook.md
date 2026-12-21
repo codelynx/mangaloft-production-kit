@@ -583,8 +583,14 @@ stop) is found only on a finished page.
      expressions the episode uses; a minor character may need fewer views;
    - an object: how it is held or used first, its scale beside a simple outline of its carrier, then the other views the
      panels need;
-   - a location: one establishing view, with the fixed details, camera axis and light in the location record; another
-     angle only when the storyboard calls for it;
+   - a location: one establishing view. Optional, for a room seen in several panels: suggest a floor plan for where
+     everything stands plus a straight-down, one-point perspective cutaway (真俯瞰の一点透視図) for how tall it is
+     (door, window sill and top, shelves, posters, furniture), so panels keep them in place; a floor plan alone has
+     no heights. The artist decides; open spaces and one-off rooms need only a note of where figures and landmarks
+     stand. Record the fixed details, camera axis, light, and the
+     establishing view's camera height, horizon and vanishing points in the location record, and check the sheet as
+     a panel is checked (Perspective, below): panels copy it, errors included. Another angle only when the storyboard
+     calls for it;
    - a size line-up when a size difference needs to read consistently across panels (Hina a head taller than Sora, a
      giant beside a human): only the characters, objects and landmarks the comparison needs, side by side on one
      ground line at the sizes in their look lines. An artist's image can stand in when it shows those sizes against a
@@ -617,12 +623,70 @@ paving (her coat hem on his ground line), then floated (a face in the sky with n
 and arms on the ground fixed both. Check sizes against the measured line-up, allowing for perspective: a figure
 behind another is smaller on the page, not smaller in the story.
 
+### Perspective (パース)
+
+Broken perspective is a SPACE problem, not a pose problem: floors that tilt, walls and tables whose edges run to
+different points, figures standing on different ground. A harder pose (a fight, a leap) does not fix it, and is a
+separate question. Fix the space first, before the panel is drawn, and check it after.
+
+**Camera views.** Name the view in every panel plan and location sheet, using these words, and check the result
+against the name:
+
+- **間取り図 / floor plan:** straight down, orthographic: no perspective, no heights. Measurements only.
+- **真俯瞰の一点透視図 / straight-down, one-point perspective cutaway:** the room seen from above with the ceiling
+  removed. The one vanishing point is near the centre of the floor; every vertical edge (wall corners, furniture
+  sides) runs to it, and the taller a thing is, the further it reaches out from the floor toward the viewer. Edges
+  that lie flat stay parallel to the frame, so the floor plan maps onto it. With a floor plan, it gives a room's
+  full layout, and it is checked against one point. Not a floor plan.
+- **展開図 / unfolded walls:** optional; each wall drawn flat around the floor plan, with its heights marked.
+- **俯瞰 / high angle:** looking down at a slant; verticals converge below the frame (three-point).
+- **アイレベル / level view:** looking straight ahead; verticals stay vertical. Say standing or seated.
+- **あおり / low angle:** looking up; verticals converge above the frame.
+- **One-, two- or three-point:** looking straight at a wall or down a corridor; at a corner; tilted up or down.
+
+A plan reads, for example, "panel 4: アイレベル, seated, two-point" or "location: 間取り図 + 真俯瞰の一点透視図, and
+アイレベル standing, one-point".
+
+Before drawing, imagine the panel as a 3D scene and write its layout in the panel plan:
+
+1. **The room or ground, seen from above:** where the floor or ground is, the walls, large furniture and props, and
+   where each figure stands on it (the location's ground plan, when there is one). A panel that reuses a
+   location view reuses its recorded camera height, horizon and vanishing points.
+2. **The camera:** where it stands, how high (eye level, アイレベル: a seated eye, a standing eye, low, high) and which
+   way it looks.
+3. **The horizon and vanishing points (消失点) this gives:** the horizon is at eye level; name where it crosses the
+   frame (for example, "a third from the top") and how many vanishing points the panel uses: one (looking straight
+   down a corridor), two (a corner of a room or a building), three (looking well up or down). Say where each lies,
+   inside the frame or off it to one side.
+
+Give that layout to the image generator in plain words (camera height, where the horizon sits, which edges run to
+which point). Where words are not enough, draw a simple layout sketch (horizon line, vanishing points, a floor grid,
+boxes where figures stand) and pass it as a reference.
+
+After drawing, check the result against the plan before judging anything else: extend the floor, wall and table
+edges with straight lines on a scratch copy and see whether they meet at the planned points; with a standing eye
+level, standing adults' heads sit near the horizon wherever they stand; figures and props shrink as they go back,
+and their feet rest on the one floor. A retry names the broken line and the fix ("the table's right edge runs above
+the horizon; it should meet the left vanishing point"). Keep the layout with the attempt, so a later panel of the
+same location starts from the same horizon and points.
+
+Measure the generated art's own lines, not a reference beside it: a side-by-side comparison, or a check of an exact
+layout drawing, is not the check. Report the art's horizon, vanishing points and largest miss as numbers in the gate
+message. Fix perspective by redrawing the art, never by covering it with MangaLoft shapes: a vector box laid over a drawn one
+has the right angles and the wrong look. An edge "meets" its point when the point lies within about 1% of the panel
+width of the extended edge, measured at right angles to it; image generators rarely do better. When the first
+attempt misses by more, retry once with the layout sketch as a reference (words alone are rarely precise enough).
+If it still misses, keep the closest attempt, state the remaining miss in the gate message, and let the artist
+accept it or redraw by hand.
+
 ## Repeat the panel loop
 
 1. Plan the panel's story job, camera/action, reference revisions, entry/exit state and dialogue. Use actual frame
-   bounds/ratio before final generation. Name protected faces, hands, objects and balloon body/tail routes.
+   bounds/ratio before final generation. Name protected faces, hands, objects and balloon body/tail routes. Write
+   its 3D layout: ground plan, camera height and direction, horizon and vanishing points (Perspective, above).
 2. Generate unlettered artwork with those references. Preserve the original, exact prompt and reference list.
-   A transport JPEG is a separate derivative; retain the original. Inspect identity, anatomy, action and props.
+   A transport JPEG is a separate derivative; retain the original. Inspect perspective against the planned horizon
+   and vanishing points, then identity, anatomy, action and props.
 3. Select/reject explicitly. A retry states a specific defect and targeted repair. Suggested default: three attempts
    per panel, including corrections; stop with the remaining issue and options rather than regenerate indefinitely.
 4. Assemble inside native frame groups with **cover / scale to fill**. Inspect the actual clipped render for bands,

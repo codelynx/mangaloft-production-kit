@@ -106,6 +106,17 @@ approved dependencies need an impact decision before affected downstream work. P
 - Incidental text (signs, labels, small props) is blank or unreadable marks; only the wording the G2 storyboard lists
   reads, in the panels it names. Before G3 and G4, compare each panel with the sheet revisions it cites; fix or name
   any mismatch, and keep a named one open until the artist decides (playbook: panel loop).
+- Perspective (パース) is fixed in the space, not the pose. Before drawing a panel, imagine it as a 3D scene: the
+  ground plan, where figures stand, the camera's height and direction; from those set the horizon (eye level) and
+  the vanishing points (消失点), and give them to the generator, with a layout sketch if words are not enough. After
+  drawing, measure the generated art's own lines (a side-by-side comparison is not the check), report the numbers, and check that edges meet at those points and figures stand on one floor before anything else; a retry names
+  the broken line. An edge meets its point within about 1% of the panel width, measured at right angles; on a miss,
+  retry once with a layout sketch as reference, then keep the closest attempt and state the miss. Redraw the art; never cover it with shapes. Name each panel's and sheet's camera view
+  (真俯瞰の一点透視図, 俯瞰, アイレベル standing or seated, あおり; one-, two- or three-point). The location sheet records its
+  view's horizon and vanishing points. Optional, for a room seen in several panels: suggest a floor plan plus a
+  straight-down, one-point perspective cutaway (真俯瞰の一点透視図) to keep its positions and heights steady; the artist
+  decides. Open spaces and one-off rooms need only where figures and landmarks stand (playbook: Perspective, design
+  sheets).
 - Generate near actual frame ratios. Place with cover and inspect the clipped result. Keep faces, gestures and key
   props safely inside; recompose/redraw rather than rescue a bad composition with fit/contain bands.
 - Follow the project balloon style (default: speech ovals at 50% fullness; tails stop about a third of the way to the
