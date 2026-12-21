@@ -583,7 +583,8 @@ stop) is found only on a finished page.
      expressions the episode uses; a minor character may need fewer views;
    - an object: how it is held or used first, its scale beside a simple outline of its carrier, then the other views the
      panels need;
-   - a location: one establishing view. Optional, for a room seen in several panels: suggest a floor plan for where
+   - a location: one establishing view. Optional, for a room seen from more than one angle (the camera crosses the
+     room, or a prop's position must match across angles): suggest a floor plan for where
      everything stands plus a straight-down, one-point perspective cutaway (真俯瞰の一点透視図) for how tall it is
      (door, window sill and top, shelves, posters, furniture), so panels keep them in place; a floor plan alone has
      no heights. The artist decides; open spaces and one-off rooms need only a note of where figures and landmarks
@@ -627,21 +628,24 @@ behind another is smaller on the page, not smaller in the story.
 
 Broken perspective is a SPACE problem, not a pose problem: floors that tilt, walls and tables whose edges run to
 different points, figures standing on different ground. A harder pose (a fight, a leap) does not fix it, and is a
-separate question. Fix the space first, before the panel is drawn, and check it after.
+separate question. Fix the space first, before the panel is drawn, and check it after. This applies to final panels
+and to location views that show perspective, not to storyboard roughs or character sheets.
 
 **Camera views.** Name the view in every panel plan and location sheet, using these words, and check the result
 against the name:
 
 - **間取り図 / floor plan:** straight down, orthographic: no perspective, no heights. Measurements only.
 - **真俯瞰の一点透視図 / straight-down, one-point perspective cutaway:** the room seen from above with the ceiling
-  removed. The one vanishing point is near the centre of the floor; every vertical edge (wall corners, furniture
+  removed. The one vanishing point is where the camera aims, near the centre of the floor; every vertical edge (wall corners, furniture
   sides) runs to it, and the taller a thing is, the further it reaches out from the floor toward the viewer. Edges
   that lie flat stay parallel to the frame, so the floor plan maps onto it. With a floor plan, it gives a room's
-  full layout, and it is checked against one point. Not a floor plan.
+  full layout, and it is checked against one point. It has no horizon on the page (the horizon is at infinity):
+  report "horizon: none". Not a floor plan.
 - **展開図 / unfolded walls:** optional; each wall drawn flat around the floor plan, with its heights marked.
-- **俯瞰 / high angle:** looking down at a slant; verticals converge below the frame (three-point).
+- **俯瞰 / high angle:** looking down at a slant; verticals converge downward, to a point below or even inside the
+  frame.
 - **アイレベル / level view:** looking straight ahead; verticals stay vertical. Say standing or seated.
-- **あおり / low angle:** looking up; verticals converge above the frame.
+- **あおり / low angle:** looking up; verticals converge upward, to a point above or inside the frame.
 - **One-, two- or three-point:** looking straight at a wall or down a corridor; at a corner; tilted up or down.
 
 A plan reads, for example, "panel 4: アイレベル, seated, two-point" or "location: 間取り図 + 真俯瞰の一点透視図, and
@@ -650,8 +654,9 @@ A plan reads, for example, "panel 4: アイレベル, seated, two-point" or "loc
 Before drawing, imagine the panel as a 3D scene and write its layout in the panel plan:
 
 1. **The room or ground, seen from above:** where the floor or ground is, the walls, large furniture and props, and
-   where each figure stands on it (the location's ground plan, when there is one). A panel that reuses a
-   location view reuses its recorded camera height, horizon and vanishing points.
+   where each figure stands on it (the location's ground plan, when there is one). Carry the room's geometry
+   forward; reuse a recorded horizon and vanishing points only when the camera setup and framing repeat, and
+   work them out again for a new view.
 2. **The camera:** where it stands, how high (eye level, アイレベル: a seated eye, a standing eye, low, high) and which
    way it looks.
 3. **The horizon and vanishing points (消失点) this gives:** the horizon is at eye level; name where it crosses the
@@ -663,21 +668,29 @@ Give that layout to the image generator in plain words (camera height, where the
 which point). Where words are not enough, draw a simple layout sketch (horizon line, vanishing points, a floor grid,
 boxes where figures stand) and pass it as a reference.
 
-After drawing, check the result against the plan before judging anything else: extend the floor, wall and table
-edges with straight lines on a scratch copy and see whether they meet at the planned points; with a standing eye
-level, standing adults' heads sit near the horizon wherever they stand; figures and props shrink as they go back,
-and their feet rest on the one floor. A retry names the broken line and the fix ("the table's right edge runs above
-the horizon; it should meet the left vanishing point"). Keep the layout with the attempt, so a later panel of the
-same location starts from the same horizon and points.
+After drawing, check perspective before judging anything else, in this order:
 
-Measure the generated art's own lines, not a reference beside it: a side-by-side comparison, or a check of an exact
-layout drawing, is not the check. Report the art's horizon, vanishing points and largest miss as numbers in the gate
-message. Fix perspective by redrawing the art, never by covering it with MangaLoft shapes: a vector box laid over a drawn one
-has the right angles and the wrong look. An edge "meets" its point when the point lies within about 1% of the panel
-width of the extended edge, measured at right angles to it; image generators rarely do better. When the first
-attempt misses by more, retry once with the layout sketch as a reference (words alone are rarely precise enough).
-If it still misses, keep the closest attempt, state the remaining miss in the gate message, and let the artist
-accept it or redraw by hand.
+1. **Does it look right?** Furniture and rooms keep their approved shape and proportions; feet rest on the one floor;
+   figures and props shrink as they go back. No object reaches or crosses its own vanishing point: a table that does
+   looks like a ramp, whatever its numbers say.
+2. **Do the art's own lines agree?** On a scratch copy, extend long edges that run in the same 3D direction (short
+   edges magnify small marking errors) and find the point they meet at. Use three or more where the art has them: two
+   lines always meet somewhere. Report that point and the largest miss, measured at right angles, as a share of the
+   panel width, naming the edge. Aim for about 1%; this is a target, not a cutoff. With a level camera, the eyes of
+   figures at the camera's height sit on the horizon.
+3. **Does it match the plan?** Report how far the art's horizon and vanishing points are from the planned ones, in
+   the plan's coordinates (allow for the crop when the art is placed with cover). A coherent view that differs from
+   the plan is not a defect; retry for it only when it breaks continuity or the shot's purpose.
+
+Measure the generated art, not a reference beside it or an exact layout drawing. Report unstable readings (nearly
+parallel lines, few usable edges) instead of retrying, and say what could not be checked.
+
+On a clear failure of 1 or 2, retry once with the layout sketch as a reference; the retry is one of the panel loop's
+attempts, not an extra one. Name the broken object or line and the fix ("the table's edges run past the point where
+they meet; keep the approved low table"). Then keep the attempt that looks right: never replace a better-looking
+attempt because another has a lower number. State what remains wrong and let the artist accept it or redraw by hand.
+Keep the layout with the attempt. Fix perspective by redrawing the art, never by covering it with MangaLoft shapes: a
+vector box laid over a drawn one has the right angles and the wrong look.
 
 ## Repeat the panel loop
 
@@ -685,8 +698,8 @@ accept it or redraw by hand.
    bounds/ratio before final generation. Name protected faces, hands, objects and balloon body/tail routes. Write
    its 3D layout: ground plan, camera height and direction, horizon and vanishing points (Perspective, above).
 2. Generate unlettered artwork with those references. Preserve the original, exact prompt and reference list.
-   A transport JPEG is a separate derivative; retain the original. Inspect perspective against the planned horizon
-   and vanishing points, then identity, anatomy, action and props.
+   A transport JPEG is a separate derivative; retain the original. Inspect perspective first (looks right,
+   lines agree, matches the plan), then identity, anatomy, action and props.
 3. Select/reject explicitly. A retry states a specific defect and targeted repair. Suggested default: three attempts
    per panel, including corrections; stop with the remaining issue and options rather than regenerate indefinitely.
 4. Assemble inside native frame groups with **cover / scale to fill**. Inspect the actual clipped render for bands,
@@ -736,7 +749,7 @@ place); the artist reopens a delivery through File > Open to
 verify it, and a checkpoint is never opened to continue work in. Consult the native guide for the actual build's
 export route and undo limitations. Verify an approved baseline remains intact when reused.
 
-The artist exports; the agent never exports. The G4 MESSAGE ends with the steps, so the artist can follow them without opening another document: "On the Mac, in the approved document you reopened, choose File ▸ Export Document… (⌘E; needs MangaLoft Plus). Format: PDF (one file), PNG (ZIP) or TIFF (ZIP) (one picture per page, with a README.txt of the spec); HTML (ZIP) is the separate web reader. Color: Grayscale or Monochrome 2-tone. Bounds and Resolution: For Print at the DPI your printer asks for, for a print project; the agreed display settings (For Display) for a screen project." After the artist exports, verify
+The artist exports; the agent never exports. The G4 message states how many publishing pages the document has and names any blank or unused ones. The G4 MESSAGE ends with the steps, so the artist can follow them without opening another document: "On the Mac, in the approved document you reopened, choose File ▸ Export Document… (⌘E; needs MangaLoft Plus). Format: PDF (one file), PNG (ZIP) or TIFF (ZIP) (one picture per page, with a README.txt of the spec); HTML (ZIP) is the separate web reader. Color: Grayscale or Monochrome 2-tone. Bounds and Resolution: For Print at the DPI your printer asks for, for a print project; the agreed display settings (For Display) for a screen project." After the artist exports, verify
 the files: reopen/decode them, check page count and dimensions, record checksums, and visually inspect the pages. A raster preview does not prove native persistence, PDF layout or another edition.
 Record executable bookkeeping, structural inspection and visual smoke evidence separately. A file check cannot
 prove image quality. Tested end to end: Japanese right-to-left with vertical lettering, English left-to-right with horizontal

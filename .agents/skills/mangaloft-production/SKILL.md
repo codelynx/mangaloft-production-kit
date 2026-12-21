@@ -59,7 +59,7 @@ the artist approves them for the series bible. Ask only about unresolved choices
    `create_document`, deliver the `save_document_copy` copy in AgentExports and ask the artist to reopen THAT copy. G4's reopen
    check stays pending until the artist reports it.
 6. Translations, when the setup card lists other languages: their own checkpoint after G4 (playbook: Translations).
-7. The artist exports, from the approved, reopened document; the agent never does. The G4 message ends with the export
+7. The artist exports, from the approved, reopened document; the agent never does. The G4 message states the publishing page count and any blank pages, and ends with the export
    steps (File ▸ Export Document…, needs MangaLoft Plus; Format, Color, then For Print at the printer's DPI for print or
    the agreed display settings for a screen; playbook: Sequence review).
    Verify the files the artist exported and record source revision, settings and checksums.
@@ -106,14 +106,20 @@ approved dependencies need an impact decision before affected downstream work. P
 - Incidental text (signs, labels, small props) is blank or unreadable marks; only the wording the G2 storyboard lists
   reads, in the panels it names. Before G3 and G4, compare each panel with the sheet revisions it cites; fix or name
   any mismatch, and keep a named one open until the artist decides (playbook: panel loop).
-- Perspective (パース) is fixed in the space, not the pose. Before drawing a panel, imagine it as a 3D scene: the
+- Perspective (パース) is fixed in the space, not the pose; this applies to final panels and location views that show
+  perspective, not to storyboard roughs or character sheets. Before drawing a panel, imagine it as a 3D scene: the
   ground plan, where figures stand, the camera's height and direction; from those set the horizon (eye level) and
   the vanishing points (消失点), and give them to the generator, with a layout sketch if words are not enough. After
-  drawing, measure the generated art's own lines (a side-by-side comparison is not the check), report the numbers, and check that edges meet at those points and figures stand on one floor before anything else; a retry names
-  the broken line. An edge meets its point within about 1% of the panel width, measured at right angles; on a miss,
-  retry once with a layout sketch as reference, then keep the closest attempt and state the miss. Redraw the art; never cover it with shapes. Name each panel's and sheet's camera view
+  drawing, check in this order: (1) it looks right: objects keep their approved shape, figures stand on one floor, and
+  nothing reaches or crosses its own vanishing point; (2) the art's own long edges agree on a shared point, aiming for
+  about 1% of the panel width (a target, not a cutoff); (3) it matches the plan: report the difference, but retry for
+  it only when it breaks continuity or the shot. Report numbers, and unstable readings as unstable. On a clear failure
+  of 1 or 2, retry once with a layout sketch, counted as one of the panel's attempts; never replace a better-looking
+  attempt because another has a lower number.
+  Reuse a location's horizon and points only when the camera setup repeats. A straight-down view has no horizon
+  on the page: report "horizon: none". Redraw the art; never cover it with shapes. Name each panel's and sheet's camera view
   (真俯瞰の一点透視図, 俯瞰, アイレベル standing or seated, あおり; one-, two- or three-point). The location sheet records its
-  view's horizon and vanishing points. Optional, for a room seen in several panels: suggest a floor plan plus a
+  view's horizon and vanishing points. Optional, for a room seen from more than one angle: suggest a floor plan plus a
   straight-down, one-point perspective cutaway (真俯瞰の一点透視図) to keep its positions and heights steady; the artist
   decides. Open spaces and one-off rooms need only where figures and landmarks stand (playbook: Perspective, design
   sheets).
