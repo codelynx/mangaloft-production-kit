@@ -1,0 +1,731 @@
+#!/usr/bin/perl
+# mangaloft-kit: keep MangaLoft production kits in ~/.mangaloft, so any manga folder can use them.
+#
+#   mangaloft-kit install <GitHub address | folder | ZIP> [--trust sha256:<digest>] [--default]
+#   mangaloft-kit update [id]
+#   mangaloft-kit list [--json] [--connection]
+#
+# Uses only what macOS ships. Never runs anything from a kit, never changes Codex's configuration, never edits a
+# manga folder. Exit codes: 0 done, 1 refused or failed (nothing half-installed), 3 the artist has to agree first.
+use strict;
+use feature qw(fc);
+use warnings;
+BEGIN {
+	# All of these come with macOS's Perl today; say so plainly if a later macOS leaves one out.
+	for my $module (qw(Compress::Raw::Zlib Digest::SHA Encode File::Path File::Temp JSON::PP Unicode::Normalize)) {
+		next if eval "require $module; 1";
+		print STDERR "mangaloft-kit: this Mac's Perl has no $module, which the installer needs. Nothing was changed. "
+			. "Use the kit from its own folder instead (START HERE.md)\n";
+		exit 1;
+	}
+}
+use Compress::Raw::Zlib;
+use Cwd qw(abs_path);
+use Digest::SHA qw(sha256_hex);
+use Encode qw(decode encode FB_CROAK LEAVE_SRC);
+use Fcntl qw(:flock :mode);
+use File::Basename qw(dirname);
+use File::Path qw(make_path remove_tree);
+use File::Temp qw(tempdir);
+use JSON::PP;
+use POSIX qw(strftime);
+use Unicode::Normalize qw(NFC);
+
+# Raise this with every released change to this file or starter/SKILL.md: only a higher number replaces an installed one.
+our $TOOL_VERSION = 1;
+my $USUAL_ADDRESS = "http://127.0.0.1:47615/mcp";
+my $OFFICIAL = "https://github.com/codelynx/mangaloft-production-kit";
+my $SKILL = "mangaloft-production";
+my $MAX_ARCHIVE = 60 * 1024 * 1024;
+my $MAX_EXPANDED = 120 * 1024 * 1024;
+my $MAX_FILES = 2000;
+my %RESERVED_ID = map { $_ => 1 } qw(bin current default kits none starter);
+
+my $CODEX = find_command("codex");
+$ENV{PATH} = "/usr/bin:/bin:/usr/sbin:/sbin";
+umask 022;
+$| = 1;
+
+my $HOME = $ENV{HOME} or fail("HOME is not set");
+my $ROOT = "$HOME/.mangaloft";
+my $KITS = "$ROOT/kits";
+my $STARTER_DIR = "$HOME/.agents/skills/$SKILL";
+my $CODEX_HOME = $ENV{CODEX_HOME} || "$HOME/.codex";
+
+# Paths and text are UTF-8 bytes throughout; only comparing names and reading a manifest decode them.
+my $JSON = JSON::PP->new->canonical->pretty->indent_length(2);
+
+sub fail { die "mangaloft-kit: $_[0]\n" }
+sub say_line { print "$_[0]\n" }
+
+sub find_command {
+	my ($name) = @_;
+	for my $dir (split /:/, $ENV{PATH} || "") {
+		return "$dir/$name" if $dir =~ m{^/} && -f "$dir/$name" && -x _;
+	}
+	return undef;
+}
+
+sub read_file {
+	my ($path) = @_;
+	open(my $in, "<:raw", $path) or fail("cannot read $path: $!");
+	local $/;
+	my $bytes = <$in>;
+	return defined $bytes ? $bytes : "";
+}
+
+# A new file beside the old one, then a rename: a reader never sees half a file.
+sub write_file {
+	my ($path, $bytes, $mode) = @_;
+	my $temp = "$path.new.$$";
+	open(my $out, ">:raw", $temp) or fail("cannot write $temp: $!");
+	(print {$out} $bytes) && close($out) or fail("cannot write $temp: $!");
+	chmod($mode || 0644, $temp);
+	rename($temp, $path) or fail("cannot replace $path: $!");
+}
+
+# ---- versions -------------------------------------------------------------------------------------------------------
+
+sub is_version {
+	my ($text) = @_;
+	return 0 unless length($text) <= 40;
+	return $text =~ /\A(?:0|[1-9]\d{0,5})\.(?:0|[1-9]\d{0,5})\.(?:0|[1-9]\d{0,5})(?:-[0-9a-z]+(?:\.[0-9a-z]+)*)?\z/;
+}
+
+# Semantic Versioning order: 0.2.0-rc1 comes before 0.2.0.
+sub compare_versions {
+	my ($left, $right) = @_;
+	my ($left_core, $left_pre) = split /-/, $left, 2;
+	my ($right_core, $right_pre) = split /-/, $right, 2;
+	my @a = split /\./, $left_core;
+	my @b = split /\./, $right_core;
+	for my $i (0 .. 2) { my $order = $a[$i] <=> $b[$i]; return $order if $order }
+	return 0 if !defined $left_pre && !defined $right_pre;
+	return 1 if !defined $left_pre;
+	return -1 if !defined $right_pre;
+	my @p = split /\./, $left_pre;
+	my @q = split /\./, $right_pre;
+	while (@p && @q) {
+		my ($x, $y) = (shift @p, shift @q);
+		# One at a time: in a list, a failed match gives no value at all and shifts the other one.
+		my $x_number = $x =~ /\A\d+\z/ ? 1 : 0;
+		my $y_number = $y =~ /\A\d+\z/ ? 1 : 0;
+		my $order = $x_number && $y_number ? $x <=> $y : $x_number ? -1 : $y_number ? 1 : $x cmp $y;
+		return $order if $order;
+	}
+	return @p <=> @q;
+}
+
+# ---- reading a kit: a list of [path, bytes], checked before anything is written --------------------------------------
+
+# The same rule for a folder and a ZIP, so both give the same digest: hidden files (but .agents), the artist's
+# Productions, build output and caches are not part of a kit. This also leaves out a kit's own .codex settings.
+sub is_left_out {
+	my ($path) = @_;
+	my @parts = split m{/}, $path;
+	return 1 if $parts[0] =~ /\A(?:Productions|dist|__MACOSX)\z/i;
+	for my $i (0 .. $#parts) {
+		return 1 if $parts[$i] =~ /\A\./ && !($i == 0 && $parts[$i] eq ".agents");
+		return 1 if $parts[$i] eq "__pycache__";
+	}
+	return $parts[-1] =~ /\.pyc\z/ ? 1 : 0;
+}
+
+sub normalized_path {
+	my ($path) = @_;
+	my $text = eval { decode("UTF-8", $path, FB_CROAK | LEAVE_SRC) };
+	fail("a file name in the kit is not UTF-8") unless defined $text;
+	my $shown = printable($path);
+	fail("unsafe file name in the kit: $shown") if $text eq "" || $text =~ m{\A/} || $text =~ /[\p{Cc}\\:]/;
+	for my $part (split m{/}, $text, -1) {
+		fail("unsafe path in the kit: $shown") if $part eq "" || $part eq "." || $part eq ".." || length($part) > 200;
+	}
+	return encode("UTF-8", NFC($text));
+}
+
+# Two names that macOS would store as one file or folder (case, accents) must not both be there.
+sub check_names {
+	my ($files) = @_;
+	my (%spelling, %kind);
+	for my $file (@$files) {
+		my @parts = split m{/}, $file->[0];
+		for my $i (0 .. $#parts) {
+			my $path = join("/", @parts[0 .. $i]);
+			my $key = NFC(fc(decode("UTF-8", $path)));
+			my $is = $i == $#parts ? "file" : "folder";
+			fail("two names in the kit collide: " . printable($path))
+				if exists $spelling{$key} && ($spelling{$key} ne $path || $kind{$key} ne $is || $is eq "file");
+			$spelling{$key} = $path;
+			$kind{$key} = $is;
+		}
+	}
+}
+
+sub read_folder {
+	my ($root) = @_;
+	my (@files, $total);
+	my @pending = ("");
+	while (defined(my $folder = shift @pending)) {
+		opendir(my $dir, "$root/$folder") or fail("cannot read $root/$folder: $!");
+		for my $name (sort readdir $dir) {
+			next if $name eq "." || $name eq "..";
+			my $path = $folder eq "" ? $name : "$folder/$name";
+			next if is_left_out($path);
+			my @info = lstat("$root/$path") or fail("cannot read $root/$path: $!");
+			if (S_ISDIR($info[2])) { push @pending, $path; next }
+			fail("links are not allowed in a kit: " . printable($path)) if S_ISLNK($info[2]) || (S_ISREG($info[2]) && $info[3] > 1);
+			fail("only plain files are allowed in a kit: " . printable($path)) unless S_ISREG($info[2]);
+			$total += $info[7];
+			fail("the kit is too large") if $total > $MAX_EXPANDED || @files >= $MAX_FILES;
+			push @files, [normalized_path($path), read_file("$root/$path")];
+		}
+	}
+	return \@files;
+}
+
+# Reads the archive's own index and unpacks each checked entry in memory: no path from the archive reaches the disk.
+sub read_zip {
+	my ($path) = @_;
+	fail("the ZIP is too large") if -s $path > $MAX_ARCHIVE;
+	my $zip = read_file($path);
+	my $broken = "the ZIP is damaged or of an unsupported kind";
+	my $end = rindex($zip, "PK\x05\x06");
+	fail($broken) if $end < 0 || length($zip) < $end + 22;
+	my ($disk, $start_disk, $here, $count, $index_size, $index) = unpack("v v v v V V", substr($zip, $end + 4, 16));
+	fail($broken) if $disk || $start_disk || $here != $count || $index == 0xFFFFFFFF || $index + $index_size > $end;
+	fail("the ZIP holds too many files") if $count > 2 * $MAX_FILES;
+	my (@files, $total);
+	my $at = $index;
+	for (1 .. $count) {
+		fail($broken) if $at + 46 > $end || substr($zip, $at, 4) ne "PK\x01\x02";
+		my ($made_by, $flags, $method, $crc, $packed, $size, $name_length, $extra, $comment, $attributes, $local)
+			= (unpack("v v v v v v V V V v v v v v V V", substr($zip, $at + 4, 42)))[0, 2, 3, 6, 7, 8, 9, 10, 11, 14, 15];
+		my $name = substr($zip, $at + 46, $name_length);
+		$at += 46 + $name_length + $extra + $comment;
+		my $type = ($attributes >> 16) & 0170000;
+		fail("links are not allowed in a kit: " . printable($name)) if $type == 0120000;
+		fail("only plain files are allowed in a kit: " . printable($name))
+			if $type && $type != 0100000 && $type != 0040000;
+		my $is_folder = $name =~ s{/\z}{};
+		$name = normalized_path($name);
+		next if $is_folder;
+		fail("the ZIP is encrypted") if $flags & 1;
+		$total += $size;
+		fail("the kit is too large once unpacked") if $total > $MAX_EXPANDED;
+		fail($broken) if $local + 30 > length($zip) || substr($zip, $local, 4) ne "PK\x03\x04";
+		my ($local_name, $local_extra) = unpack("v v", substr($zip, $local + 26, 4));
+		my $data_at = $local + 30 + $local_name + $local_extra;
+		fail($broken) if $data_at + $packed > length($zip);
+		my $data = substr($zip, $data_at, $packed);
+		my $bytes = $method == 0 ? $data : $method == 8 ? inflate($data, $size) : undef;
+		fail($broken) if !defined $bytes || length($bytes) != $size || crc32($bytes) != $crc;
+		push @files, [$name, $bytes];
+	}
+	check_names(\@files);
+	# A release ZIP holds one folder; the kit is what is inside it.
+	unless (grep { $_->[0] eq "kit.json" } @files) {
+		my %top = map { ($_->[0] =~ m{\A([^/]+)})[0] => 1 } grep { $_->[0] !~ m{\A(?:__MACOSX/|\.DS_Store\z)} } @files;
+		fail("no kit.json found in the ZIP") if keys %top != 1;
+		my ($folder) = keys %top;
+		@files = grep { $_->[0] =~ s{\A\Q$folder\E/}{} } @files;
+	}
+	@files = grep { !is_left_out($_->[0]) } @files;
+	fail("the kit holds too many files") if @files > $MAX_FILES;
+	return \@files;
+}
+
+# Unpacks at most the size the index declares, so a small archive cannot grow without limit.
+sub inflate {
+	my ($data, $size) = @_;
+	my ($stream, $status) = Compress::Raw::Zlib::Inflate->new(-WindowBits => -MAX_WBITS(), -LimitOutput => 1,
+		-Bufsize => 65536, -AppendOutput => 1);
+	return undef unless $stream;
+	my $bytes = "";
+	do {
+		$status = $stream->inflate($data, $bytes);
+		return undef if length($bytes) > $size;
+	} while ($status == Z_OK && length($data) || $status == Z_BUF_ERROR && length($data));
+	return $status == Z_STREAM_END ? $bytes : undef;
+}
+
+# The digest depends only on the kit's file names and contents: not on dates, permissions, or folder against ZIP.
+sub digest_of {
+	my ($files) = @_;
+	return sha256_hex(join "", map { sha256_hex($_->[1]) . "  $_->[0]\n" } sort { $a->[0] cmp $b->[0] } @$files);
+}
+
+# ---- the manifest ---------------------------------------------------------------------------------------------------
+
+sub printable {
+	my ($bytes) = @_;
+	my $text = decode("UTF-8", $bytes);
+	$text =~ s/\p{C}/?/g;
+	$text = substr($text, 0, 160) . "..." if length($text) > 160;
+	return encode("UTF-8", $text);
+}
+
+sub read_manifest {
+	my ($files) = @_;
+	my ($file) = grep { $_->[0] eq "kit.json" } @$files;
+	fail("this is not a kit: it has no kit.json") unless $file;
+	my $raw = eval { JSON::PP->new->utf8->decode($file->[1]) };
+	fail("kit.json is not valid JSON") unless ref $raw eq "HASH";
+	fail("this kit has no kitFormat, so it is older than the installer. MangaLoft's own kit can be installed this way "
+		. "from version 0.2.0; use an older one from its own folder") unless defined $raw->{kitFormat};
+	fail("this kit needs a newer mangaloft-kit (kitFormat " . printable(encode("UTF-8", "$raw->{kitFormat}")) . ")")
+		unless "$raw->{kitFormat}" eq "1";
+	my %kit;
+	for my $key (qw(id name version author license entry)) {
+		fail("kit.json needs \"$key\"") if !defined $raw->{$key} || ref $raw->{$key} || $raw->{$key} !~ /\S/;
+		$kit{$key} = encode("UTF-8", $raw->{$key});
+	}
+	fail("kit.json's id must be lowercase letters, digits and hyphens, and not a reserved word")
+		if $kit{id} !~ /\A[a-z0-9]+(?:-[a-z0-9]+)*\z/ || length($kit{id}) > 64 || $RESERVED_ID{$kit{id}};
+	fail("kit.json's version must look like 1.2.3 or 1.2.3-rc1") unless is_version($kit{version});
+	fail("kit.json's entry names a file the kit does not hold")
+		unless grep { $_->[0] eq $kit{entry} } @$files;
+	for my $key (qw(source releaseTag)) {
+		$kit{$key} = encode("UTF-8", $raw->{$key}) if defined $raw->{$key} && !ref $raw->{$key};
+	}
+	$kit{$_} = printable($kit{$_}) for qw(name author license);
+	return \%kit;
+}
+
+# ---- getting a kit --------------------------------------------------------------------------------------------------
+
+sub download {
+	my ($address, $limit) = @_;
+	my @command = ("curl", "-fsSL", "--proto", "=https", "--proto-redir", "=https", "--connect-timeout", "20",
+		"--max-time", "300", "--max-filesize", $limit, "-A", "mangaloft-kit", $address);
+	open(my $in, "-|", @command) or fail("cannot run curl: $!");
+	binmode $in;
+	my $bytes = "";
+	while (read($in, my $part, 65536)) {
+		$bytes .= $part;
+		fail("the download is too large") if length($bytes) > $limit;
+	}
+	close($in) or fail("could not download $address. Check the address and the network, then try again");
+	return $bytes;
+}
+
+sub parse_github {
+	my ($address) = @_;
+	return unless $address =~ m{\A(?:https://)?github\.com/([A-Za-z0-9][A-Za-z0-9-]*)/([A-Za-z0-9._-]+?)(?:\.git)?(?:/releases/tag/([A-Za-z0-9._-]+)|/releases(?:/latest)?)?/?\z};
+	my ($owner, $repo, $tag) = ($1, $2, $3);
+	return if $repo =~ /\A\.+\z/;
+	return ($owner, $repo, $tag);
+}
+
+# The release's ZIP, checked against the .sha256 file published beside it. Returns the ZIP's path and its tag.
+sub fetch_release {
+	my ($owner, $repo, $tag, $temp) = @_;
+	my $where = defined $tag ? "tags/$tag" : "latest";
+	my $answer = download("https://api.github.com/repos/$owner/$repo/releases/$where", 4 * 1024 * 1024);
+	my $release = eval { JSON::PP->new->utf8->decode($answer) };
+	fail("GitHub's answer about the release could not be read") unless ref $release eq "HASH" && ref $release->{assets} eq "ARRAY";
+	my $prefix = "https://github.com/$owner/$repo/releases/download/";
+	my @assets = grep { lc(substr($_, 0, length $prefix)) eq lc($prefix) }
+		map { encode("UTF-8", $_->{browser_download_url} || "") } @{$release->{assets}};
+	my @zips = grep { /\.zip\z/ } @assets;
+	fail("the release needs exactly one ZIP under Assets") unless @zips == 1;
+	my ($sum) = grep { $_ eq "$zips[0].sha256" } @assets;
+	fail("the release has no .sha256 file beside its ZIP") unless $sum;
+	my ($expected) = download($sum, 65536) =~ /\A([0-9a-fA-F]{64})\b/ or fail("the release's .sha256 file could not be read");
+	my $zip = download($zips[0], $MAX_ARCHIVE);
+	fail("the ZIP does not match its published checksum; nothing was installed") unless sha256_hex($zip) eq lc $expected;
+	write_file("$temp/kit.zip", $zip);
+	return ("$temp/kit.zip", encode("UTF-8", $release->{tag_name} || ""));
+}
+
+# Where the kit REALLY came from; what its manifest claims is only shown.
+sub get_kit {
+	my ($source) = @_;
+	my ($files, %origin);
+	if (my ($owner, $repo, $tag) = parse_github($source)) {
+		my $temp = tempdir("mangaloft-kit.XXXXXX", TMPDIR => 1, CLEANUP => 1);
+		(my $zip, $origin{tag}) = fetch_release($owner, $repo, $tag, $temp);
+		$files = read_zip($zip);
+		%origin = (%origin, kind => "github", source => lc "https://github.com/$owner/$repo");
+	} elsif ($source =~ m{\A[a-z]+://|\A(?:www\.)?github\.com}i) {
+		fail("give a GitHub address like https://github.com/<owner>/<kit>, a folder or a ZIP");
+	} elsif (-d $source) {
+		%origin = (kind => "folder", source => abs_path($source));
+		$files = read_folder($origin{source});
+		check_names($files);
+	} elsif (-f $source) {
+		%origin = (kind => "zip", source => abs_path($source));
+		$files = read_zip($origin{source});
+	} else {
+		fail("nothing found at $source");
+	}
+	my $kit = read_manifest($files);
+	fail("the release's tag ($origin{tag}) does not match the kit's version ($kit->{version})")
+		if $origin{kind} eq "github" && $origin{tag} ne "v$kit->{version}" && $origin{tag} ne $kit->{version};
+	return ($kit, $files, digest_of($files), \%origin);
+}
+
+# ---- what is installed ----------------------------------------------------------------------------------------------
+
+sub record_path { return "$KITS/$_[0]/.records/$_[1].json" }
+
+sub read_record {
+	my ($id, $version) = @_;
+	my $path = record_path($id, $version);
+	return undef unless -f $path;
+	my $record = eval { $JSON->decode(read_file($path)) };
+	return ref $record eq "HASH" ? $record : undef;
+}
+
+sub installed_versions {
+	my ($id) = @_;
+	opendir(my $dir, "$KITS/$id") or return ();
+	my @versions = sort { compare_versions($a, $b) } grep { is_version($_) && -d "$KITS/$id/$_" && !-l "$KITS/$id/$_" } readdir $dir;
+	return @versions;
+}
+
+sub installed_ids {
+	opendir(my $dir, $KITS) or return ();
+	return sort grep { /\A[a-z0-9-]+\z/ && installed_versions($_) } readdir $dir;
+}
+
+sub current_version {
+	my ($id) = @_;
+	my $version = readlink("$KITS/$id/current");
+	return defined $version && is_version($version) && -d "$KITS/$id/$version" ? $version : undef;
+}
+
+sub default_id {
+	return undef unless -f "$ROOT/default";
+	my ($id) = read_file("$ROOT/default") =~ /\A([a-z0-9-]+)\s*\z/;
+	return $id;
+}
+
+sub origin_text {
+	my ($origin) = @_;
+	return "$origin->{source} ($origin->{kind})";
+}
+
+# ---- the starter skill ----------------------------------------------------------------------------------------------
+
+sub path_exists { return -e $_[0] || -l $_[0] }
+
+# "absent", "ours" (exactly as this tool wrote it), or a sentence saying what is in the way.
+sub starter_state {
+	my $other = "$CODEX_HOME/skills/$SKILL";
+	return "another skill named $SKILL is at $other" if path_exists($other);
+	return "absent" unless path_exists($STARTER_DIR);
+	return "$STARTER_DIR is a link to " . readlink($STARTER_DIR) if -l $STARTER_DIR;
+	my ($skill, $marker) = ("$STARTER_DIR/SKILL.md", "$STARTER_DIR/.mangaloft-starter");
+	return "ours" if -f $skill && -f $marker && read_file($marker) =~ /\A\d+ ([0-9a-f]{64})\s*\z/ && $1 eq sha256_hex(read_file($skill));
+	return "another skill, or an edited one, is at $STARTER_DIR";
+}
+
+sub check_starter {
+	my $state = starter_state();
+	fail("$state. It was left as it is and nothing was installed. Ask the artist whether to move it away, then run this again")
+		unless $state eq "absent" || $state eq "ours";
+}
+
+# Puts this tool and its starter skill in place; one already there stays unless this is newer.
+sub install_tool {
+	my $here = dirname(abs_path(__FILE__));
+	my $starter = read_file("$here/starter/SKILL.md");
+	my $bin = "$ROOT/bin";
+	make_path("$bin/starter", $STARTER_DIR);
+	my $installed = -f "$bin/mangaloft-kit" && read_file("$bin/mangaloft-kit") =~ /^our \$TOOL_VERSION = (\d+);/m ? $1 : 0;
+	if ($here ne abs_path($bin) && $installed < $TOOL_VERSION) {
+		write_file("$bin/starter/SKILL.md", $starter);
+		write_file("$bin/mangaloft-kit", read_file(abs_path(__FILE__)), 0755);
+	}
+	my $marker = "$STARTER_DIR/.mangaloft-starter";
+	return if -f $marker && read_file($marker) =~ /\A(\d+)/ && $1 >= $TOOL_VERSION;
+	# The marker last: an interrupted write is reported as an edited skill, never taken for a good one.
+	write_file("$STARTER_DIR/SKILL.md", $starter);
+	write_file($marker, "$TOOL_VERSION " . sha256_hex($starter) . "\n");
+}
+
+# ---- the MangaLoft connection (read only) ---------------------------------------------------------------------------
+
+sub connection_state {
+	return ("unknown", "the codex command was not found; check Plugins > MCPs in Codex") unless $CODEX;
+	my $answer = "";
+	my $finished = eval {
+		local $SIG{ALRM} = sub { die "timeout\n" };
+		alarm 20;
+		# From /, so a project's own settings do not count as the account's.
+		my $process = open(my $in, "-|");
+		die "fork\n" unless defined $process;
+		unless ($process) {
+			chdir "/";
+			open(STDERR, ">", "/dev/null");
+			exec($CODEX, "mcp", "get", "mangaloft", "--json") or POSIX::_exit(127);
+		}
+		local $/;
+		$answer = <$in>;
+		close($in);
+		alarm 0;
+		1;
+	};
+	alarm 0;
+	return ("unknown", "codex did not answer; check Plugins > MCPs in Codex") unless $finished;
+	return ("missing", "no \"mangaloft\" connection in this Mac account's Codex settings") if $? >> 8 == 1;
+	my $entry = eval { JSON::PP->new->utf8->decode($answer || "") };
+	return ("unknown", "codex's answer could not be read; check Plugins > MCPs in Codex") unless ref $entry eq "HASH";
+	my $address = ref $entry->{transport} eq "HASH" ? $entry->{transport}{url} || "" : "";
+	return ("different", "\"mangaloft\" is set up but turned off") unless $entry->{enabled};
+	return ("ok", $USUAL_ADDRESS) if $address eq $USUAL_ADDRESS;
+	# Only the host and port: an address can carry a key.
+	my ($host) = $address =~ m{\Ahttps?://(?:[^/@]*@)?([A-Za-z0-9.\[\]:-]+)};
+	return ("different", "\"mangaloft\" points to " . ($host || "something other than an address") . ", not $USUAL_ADDRESS");
+}
+
+sub report_connection {
+	my ($state, $detail) = connection_state();
+	say_line("Connection: $state - $detail");
+	say_line("  Nothing was changed. Ask the artist what to do with this entry.") if $state eq "different";
+	say_line("  Nothing was changed. With the artist's yes: codex mcp add mangaloft --url $USUAL_ADDRESS") if $state eq "missing";
+}
+
+# ---- commands -------------------------------------------------------------------------------------------------------
+
+sub lock_root {
+	make_path($ROOT);
+	open(my $lock, ">", "$ROOT/.lock") or fail("cannot write in $ROOT: $!");
+	flock($lock, LOCK_EX | LOCK_NB) or fail("another mangaloft-kit is running; try again when it is done");
+	return $lock;
+}
+
+sub switch_current {
+	my ($id, $version) = @_;
+	my $temp = "$KITS/$id/.current.new";
+	unlink $temp;
+	symlink($version, $temp) or fail("cannot make $temp: $!");
+	rename($temp, "$KITS/$id/current") or fail("cannot switch the current version: $!");
+}
+
+sub put_in_place {
+	my ($kit, $files) = @_;
+	my $base = "$KITS/$kit->{id}";
+	make_path("$base/.records");
+	# Left over from an interrupted run.
+	for my $old (glob_stages($base)) { system("chmod", "-R", "u+w", $old); remove_tree($old) }
+	my $stage = "$base/.stage.$$";
+	make_path($stage);
+	for my $file (@$files) {
+		my $path = "$stage/$file->[0]";
+		make_path(dirname($path));
+		write_file($path, $file->[1], 0444);
+	}
+	rename($stage, "$base/$kit->{version}") or fail("cannot put the kit in place: $!");
+}
+
+sub glob_stages {
+	my ($base) = @_;
+	opendir(my $dir, $base) or return ();
+	return map { "$base/$_" } grep { /\A\.stage\.\d+\z/ } readdir $dir;
+}
+
+sub shell_quoted {
+	my ($text) = @_;
+	$text =~ s/'/'\\''/g;
+	return "'$text'";
+}
+
+# Where `update` would look: the source of the current version.
+sub update_source {
+	my ($id) = @_;
+	my $current = current_version($id);
+	return defined $current ? read_record($id, $current) : undef;
+}
+
+sub announce_source {
+	my ($before, $after) = @_;
+	return if !$before || !$after || $before->{source} eq $after->{source};
+	if ($after->{kind} ne "github") {
+		say_line("  Updates for this kit no longer come from $before->{source}: install new versions by hand.")
+			if $before->{kind} eq "github";
+		return;
+	}
+	my ($place) = $after->{source} =~ m{\Ahttps://(.*)};
+	say_line("  Future updates for this kit will come from $place. " . ($after->{source} eq $OFFICIAL
+		? "They are installed when you ask for an update." : "Each new version will require your approval."));
+}
+
+# What is installed now, for the artist to compare with what is offered.
+sub installed_text {
+	my ($id) = @_;
+	my $version = current_version($id) || (installed_versions($id))[-1];
+	my $kit = eval { read_manifest(read_folder("$KITS/$id/$version")) };
+	my $record = read_record($id, $version);
+	return "$id $version" . ($kit ? ", \"$kit->{name}\" by $kit->{author}, licence $kit->{license}" : "")
+		. ", from " . ($record ? origin_text($record) : "an unknown source");
+}
+
+# Contents already installed were agreed to then, if their record says so: a folder without one proves nothing. Anything
+# new needs a yes to exactly those contents; only an update
+# of MangaLoft's own kit, from its own address, goes ahead on the artist's request alone.
+sub needs_consent {
+	my ($kit, $digest, $origin, $here) = @_;
+	if ($here) {
+		my $record = read_record($kit->{id}, $kit->{version});
+		return !($record && ($record->{sha256} || "") eq $digest);
+	}
+	return 1 unless $origin->{kind} eq "github" && $origin->{source} eq $OFFICIAL;
+	return !grep { $_ && $_->{kind} eq "github" && $_->{source} eq $OFFICIAL }
+		map { read_record($kit->{id}, $_) } installed_versions($kit->{id});
+}
+
+# Returns the exit code: 0 done, 3 the artist has to agree first.
+sub place_kit {
+	my ($kit, $files, $digest, $origin, $trust, $make_default) = @_;
+	my ($id, $version) = ($kit->{id}, $kit->{version});
+	my $folder = "$KITS/$id/$version";
+	my $here = -d $folder;
+	if ($here && digest_of(read_folder($folder)) ne $digest) {
+		fail("$id $version is already installed with different contents. A released version never changes: "
+			. "the installed one was kept. The kit's author needs to give the new one its own version number");
+	}
+	fail("--trust names another digest than this kit's (sha256:$digest); nothing was installed")
+		if defined $trust && $trust ne "sha256:$digest";
+	if (!defined $trust && needs_consent($kit, $digest, $origin, $here)) {
+		my @records = grep { $_ } map { read_record($id, $_) } installed_versions($id);
+		say_line("The artist has to agree before this kit is installed.");
+		say_line("It would come from a DIFFERENT source than the installed \"$id\".")
+			if @records && !grep { $_->{source} eq $origin->{source} } @records;
+		say_line("Its text becomes instructions that an AI agent follows in the artist's folders.");
+		say_line("");
+		say_line("  Source:   " . origin_text($origin));
+		say_line("  Kit:      $id $version, " . scalar(@$files) . " files");
+		say_line("  It calls itself \"$kit->{name}\" by $kit->{author}, licence $kit->{license}");
+		say_line("  It says it comes from " . printable($kit->{source})) if defined $kit->{source};
+		say_line("  Digest:   sha256:$digest");
+		say_line("  Installed now: " . installed_text($id)) if installed_versions($id);
+		say_line("");
+		my $address = $origin->{kind} eq "github" ? "$origin->{source}/releases/tag/$origin->{tag}" : $origin->{source};
+		say_line("Nothing was installed. If the artist agrees, run:");
+		say_line("  " . join(" ", shell_quoted(abs_path(__FILE__)), "install", shell_quoted($address), "--trust sha256:$digest",
+			$make_default ? "--default" : ()));
+		return 3;
+	}
+	check_starter();
+	my $lock = lock_root();
+	install_tool();
+	put_in_place($kit, $files) unless $here;
+	# Read only: a manga written into the kit by mistake fails instead of changing it.
+	system("chmod", "-R", "a-w", $folder);
+	my $record = read_record($id, $version);
+	my $before = update_source($id);
+	# The same contents from GitHub after a folder or ZIP: from now on updates can come from there.
+	if (!$record || ($record->{sha256} || "") ne $digest || ($record->{kind} ne "github" && $origin->{kind} eq "github")) {
+		make_path("$KITS/$id/.records");
+		write_file(record_path($id, $version), $JSON->encode({
+			recordFormat => 1, id => $id, version => $version, sha256 => $digest,
+			source => $origin->{source}, kind => $origin->{kind},
+			installed => strftime("%Y-%m-%dT%H:%M:%SZ", gmtime),
+		}));
+	}
+	my $current = current_version($id);
+	switch_current($id, $version) if !defined $current || compare_versions($version, $current) > 0;
+	write_file("$ROOT/default", "$id\n") if $make_default || !defined default_id();
+	say_line(($here ? "Already installed: " : "Installed: ") . "$id $version");
+	say_line("  Folder:  $folder");
+	say_line("  Current: " . current_version($id) . (default_id() eq $id ? ", the default kit" : "; the default kit is " . default_id()));
+	announce_source($before, update_source($id));
+	say_line("  Series already pinned to another version keep it.") if !$here && defined $current;
+	return 0;
+}
+
+sub command_install {
+	my ($source, $trust, $make_default);
+	while (@_) {
+		my $word = shift;
+		if ($word eq "--trust") { $trust = shift; fail("--trust needs sha256:<digest>") unless defined $trust && $trust =~ /\Asha256:[0-9a-f]{64}\z/ }
+		elsif ($word eq "--default") { $make_default = 1 }
+		elsif ($word =~ /\A-/ || defined $source) { usage() }
+		else { $source = $word }
+	}
+	usage() unless defined $source && length $source;
+	my ($kit, $files, $digest, $origin) = get_kit($source);
+	my $code = place_kit($kit, $files, $digest, $origin, $trust, $make_default);
+	report_connection() if $code == 0;
+	return $code;
+}
+
+sub command_update {
+	my ($wanted) = @_;
+	usage() if @_ > 1 || (defined $wanted && $wanted =~ /\A-/);
+	my @ids = installed_ids();
+	fail(defined $wanted ? "no kit named " . printable($wanted) . " is installed" : "no kit is installed")
+		if defined $wanted ? !grep { $_ eq $wanted } @ids : !@ids;
+	my $code = 0;
+	for my $id (defined $wanted ? $wanted : @ids) {
+		my $current = current_version($id) || (installed_versions($id))[-1];
+		my $record = read_record($id, $current);
+		if (!$record || $record->{kind} ne "github") {
+			say_line("$id $current came from a folder or a ZIP: install the new version from there.");
+			next;
+		}
+		my ($kit, $files, $digest, $origin) = get_kit($record->{source});
+		fail("$record->{source} now holds a different kit (" . $kit->{id} . "); nothing was changed") if $kit->{id} ne $id;
+		if (compare_versions($kit->{version}, $current) <= 0) {
+			say_line("$id $current is up to date.");
+			next;
+		}
+		$code = place_kit($kit, $files, $digest, $origin, undef, 0) || $code;
+	}
+	return $code;
+}
+
+sub command_list {
+	my %option = map { $_ => 1 } @_;
+	usage() if grep { !/\A--(?:json|connection)\z/ } keys %option;
+	my $default = default_id();
+	my $starter = starter_state();
+	my @kits;
+	for my $id (installed_ids()) {
+		my $current = current_version($id) || "";
+		for my $version (installed_versions($id)) {
+			my $record = read_record($id, $version);
+			# One damaged kit must not hide the others.
+			my $files = eval { read_folder("$KITS/$id/$version") };
+			my $digest = $files ? digest_of($files) : "";
+			my $kit = eval { read_manifest($files || []) } || {name => $id, author => "unknown", entry => ""};
+			push @kits, {
+				id => $id, version => $version, name => $kit->{name}, author => $kit->{author},
+				path => "$KITS/$id/$version", entry => "$KITS/$id/$version/$kit->{entry}", sha256 => $digest,
+				source => $record ? $record->{source} : undef, kind => $record ? $record->{kind} : undef,
+				current => $version eq $current ? JSON::PP::true : JSON::PP::false,
+				default => defined $default && $id eq $default && $version eq $current ? JSON::PP::true : JSON::PP::false,
+				state => !$record ? "unfinished" : $record->{sha256} eq $digest ? "ok" : "changed",
+			};
+		}
+	}
+	my ($connection, $detail) = $option{"--connection"} ? connection_state() : ();
+	if ($option{"--json"}) {
+		my %answer = (tool => $TOOL_VERSION, kits => \@kits, starter => $starter);
+		$answer{connection} = {state => $connection, detail => $detail} if $connection;
+		print $JSON->encode(\%answer);
+		return 0;
+	}
+	say_line("No kit is installed.") unless @kits;
+	for my $kit (@kits) {
+		my @notes = (($kit->{default} ? "default" : $kit->{current} ? "current" : ()), $kit->{state} eq "ok" ? () : $kit->{state});
+		say_line("$kit->{id} $kit->{version}" . (@notes ? " (" . join(", ", @notes) . ")" : "") . " - " . ($kit->{source} || "source unknown"));
+	}
+	say_line("Starter skill: " . ($starter eq "ours" ? "in place" : $starter));
+	report_connection() if $connection;
+	return 0;
+}
+
+sub usage {
+	print STDERR "Usage:\n  mangaloft-kit install <GitHub address | folder | ZIP> [--trust sha256:<digest>] [--default]\n"
+		. "  mangaloft-kit update [id]\n  mangaloft-kit list [--json] [--connection]\n";
+	exit 1;
+}
+
+my $command = shift @ARGV || "";
+my %commands = (install => \&command_install, update => \&command_update, list => \&command_list);
+usage() unless $commands{$command};
+my $code = eval { $commands{$command}->(@ARGV) };
+if (!defined $code) { print STDERR $@; exit 1 }
+exit $code;

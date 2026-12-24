@@ -26,6 +26,7 @@ To download it yourself, get the ZIP from
 | `docs/design/manga-production-playbook.md` | The production playbook: gates, self-review, lettering, translations |
 | `docs/design/agent-interface-manga-building-guide.md` | Building native MangaLoft pages through the agent interface |
 | `Productions/` | Default story location if you choose to keep your work in the kit |
+| `installer/` | `mangaloft-kit`, which installs kits for every manga folder on the Mac, and its starter skill |
 | `docs/release-test.md` | The clean-Mac test run before each release |
 | `kit.json` | Kit version and the MangaLoft build, tool contract and client it was tested with |
 

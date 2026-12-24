@@ -6,6 +6,12 @@ description: Produce or continue editable MangaLoft manga from a story brief wit
 # Manga production
 
 This skill is part of the MangaLoft Production Kit. Follow the artist's brief and the kit folder's instructions.
+Keep two places apart. The **kit root** is three folders above this file's folder: instructions, templates, assets and
+scripts, only read. The **workspace** is the folder the artist opened or named: every story, image, record and document
+goes there. A kit under `~/.mangaloft/kits/` is never the workspace. Only when the artist opened the kit's own folder
+is it both; stories then go in its `Productions/`. Call scripts by full path (`<kit root>/…`) and pass full output
+paths, quoted. If the series has a `mangaloft-kit.json`, it names the kit version to use: if this kit's `kit.json` has
+another `id` or `version`, stop and ask the artist before continuing.
 Read [the playbook](../../../docs/design/manga-production-playbook.md) for setup, records, checkpoints and a handoff prompt.
 Once the connection is verified, report the build and tool contract only; share the [Mac quickstart](../../../docs/design/manga-production-playbook.md#start-on-your-mac) when the connection fails or the artist asks.
 Read [the native assembly guide](../../../docs/design/agent-interface-manga-building-guide.md) before operating the app.
@@ -21,7 +27,7 @@ comes after the answers (create no document or frames until the artist has confi
 direction, binding and output; ask for paper and art style without proposing either). A brief that names a value is
 an answer to confirm, not one to assume; a brief that says pages are shown alone does not settle the binding: offer
 right-to-left binding first for an RTL story. Then use scripts/init_project.py with the confirmed answers
-at the artist's authorized destination. It seeds files only; no app access, generation or permissions.
+and `--out` as a full path at the artist's authorized destination in the workspace. It seeds files only; no app access, generation or permissions.
 For the next episode, add it with `init_project.py --series … --add-episode` (no setup card: series settings, style
 and approved references carry forward; ask only what changes). New facts stay in the episode's canon candidates until
 the artist approves them for the series bible. Ask only about unresolved choices affecting the next step. New stories need not inherit the demo's genre, cast, panel grid or page count.

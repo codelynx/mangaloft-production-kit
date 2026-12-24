@@ -23,7 +23,8 @@ reading direction; English and Japanese setting cues are not substitutes for the
 or working on a page already open, use the recorded settings and ask nothing. Other story details may stay proposals
 until the next checkpoint.
 
-Use the artist's chosen working folder. In this kit, productions go in `Productions/`.
+Use the artist's chosen working folder, never an installed kit. Only when the artist opened the kit's own folder do
+productions go in its `Productions/`.
 
 ```text
 production/

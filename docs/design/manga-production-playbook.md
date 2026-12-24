@@ -31,8 +31,9 @@ Use MangaLoft and Codex on the same Mac: the Codex desktop app (tested) or Codex
 
 **Start or resume an episode**
 
-Open this kit's folder as your local Codex project. It contains the skill, guides, scripts and style
-references. From Terminal: `codex app <folder>` opens it in the desktop app; `cd <folder>` then `codex` starts the
+Open your manga's folder as your local Codex project, once the kit is
+[set up for your Mac account](../../START%20HERE.md#open-your-manga-folders-directly); or open this kit's own folder and
+keep your stories in `Productions/`. From Terminal: `codex app <folder>` opens it in the desktop app; `cd <folder>` then `codex` starts the
 CLI.
 
 For a new episode, paste a prompt like this:
@@ -56,6 +57,24 @@ continue from. For example:
 If Codex can't find the document, check that **Allow AI agents to connect** is still on and that **File ▸ AI Agent
 Access ▸ Can Read and Edit** is selected for that document. MangaLoft turns the AI Agents switch off each time it
 launches. To keep another open document out of the connection, choose **File ▸ AI Agent Access ▸ No Access** for it.
+
+## The kit and the workspace
+
+Two places, never mixed:
+
+| Place | Holds | The agent |
+| --- | --- | --- |
+| Kit root (`<kit>` below) | These instructions, templates, assets and scripts | Reads it, runs its scripts by full path, writes nothing |
+| Workspace (`<workspace>` below) | The artist's stories, references, images, records and MangaLoft documents | Writes only here |
+
+`<kit>` is the folder holding this kit's `kit.json`; `<workspace>` is the folder the artist opened or named. Replace
+both with full paths and keep the quotes: names can contain spaces or Japanese. A kit installed under
+`~/.mangaloft/kits/` is read only and is never the workspace. When the artist opened the kit's own folder, `<workspace>`
+is its `Productions/` folder.
+
+A series made with an installed kit has a `mangaloft-kit.json` beside its `series.json`: the kit, version and digest it
+was started with. Every episode and quick page in the series keeps that version, whatever is installed later. Change it
+only when the artist agrees to move the series.
 
 ## Start a project
 
@@ -117,12 +136,12 @@ document exists, read back its paper, colour mode and binding and compare them w
 Never show the card when resuming ("Continue page 3") or when working on a page already open: use the project's
 recorded settings.
 
-From the kit folder, seed the series with the confirmed card. Every project is a series; a one-shot is a series
+Seed the series with the confirmed card. Every project is a series; a one-shot is a series
 with one episode:
 
 ```sh
-python3 .agents/skills/mangaloft-production/scripts/init_project.py \
-  --out Productions/my-story --title "My Story" --pages 3 \
+python3 "<kit>/.agents/skills/mangaloft-production/scripts/init_project.py" \
+  --out "<workspace>/my-story" --title "My Story" --pages 3 \
   --direction RTL --binding rightToLeft --language ja --paper "B5 Doujinshi" --color-mode grayscale \
   --lettering vertical --output monochrome-2-tone --style-route open
 ```
@@ -154,7 +173,8 @@ leaves open:
   orientation, output, dialogue size, language and any translations.
 - "May I create and open `<path>` in MangaLoft?"
 
-After the answers, run `init_project.py` with `--pages 1`, add `"workflow": "quick-page"` to `settings` in the episode's
+After the answers, run `init_project.py` with `--pages 1` and `--out "<workspace>/<title>"` (the page gets its own
+folder and kit record, never a place in the kit), add `"workflow": "quick-page"` to `settings` in the episode's
 `production.json`, and open and check the document as in [Series and episodes](#series-and-episodes), step by step. Set
 the original language and every translation with `set_document_settings` BEFORE any page work:
 the agent can set the original language only while the document is blank. After that the artist sets it in
@@ -203,6 +223,7 @@ The series owns what every episode shares; an episode owns its own work.
 ```text
 my-story/                            the series
   series.json                        series defaults, style decision, approved references, episode list
+  mangaloft-kit.json                 the installed kit and version this series uses (absent when made in the kit folder)
   bible/                             shared by every episode; canon only after the artist approves it
     continuity.md                    world rules, cast, location and prop baseline
     episodes.md                      a few lines per finished episode
@@ -230,9 +251,9 @@ my-story/                            the series
 ```
 
 In an episode's `production.json`, reference and `bible/` paths are relative to the series root; every other path is
-relative to the episode folder. `make_overview.py --kit` takes the episode folder.
+relative to the episode folder. `make_overview.py --kit` takes the episode folder, not the kit root.
 
-The initializer creates the base records and page plans. Create deeper folders when needed. A character sheet and
+Create nothing in the kit root. The initializer creates the base records and page plans. Create deeper folders when needed. A character sheet and
 location plan can serve many pages; don't duplicate them per panel. Index external references with stable IDs,
 revision, path, source and rights/usage information when relevant. Bundle assets for another-machine handoff rather
 than leaving links into an ignored local folder. Never bundle credentials or raw authenticated request headers.
@@ -268,11 +289,11 @@ any page work:
 from the plans): what happened, what changed, who learned what. A later episode reads the bible and the summaries, not
 old storyboards.
 
-**The next episode.** From the kit folder:
+**The next episode.** With the kit version the series is pinned to:
 
 ```sh
-python3 .agents/skills/mangaloft-production/scripts/init_project.py \
-  --series Productions/my-story --add-episode --pages 4 --episode-title "Storm Night"
+python3 "<kit>/.agents/skills/mangaloft-production/scripts/init_project.py" \
+  --series "<workspace>/my-story" --add-episode --pages 4 --episode-title "Storm Night"
 ```
 
 It adds the next episode (`ep002`, …) with the series settings and approved references, and changes no earlier episode. Then:
@@ -352,8 +373,8 @@ Localization (each translation):
 **A finished flat kit** (made before this layout) can be adopted as `ep001` of a new series:
 
 ```sh
-python3 .agents/skills/mangaloft-production/scripts/init_project.py \
-  --adopt Productions/old-kit --out Productions/my-story
+python3 "<kit>/.agents/skills/mangaloft-production/scripts/init_project.py" \
+  --adopt "<workspace>/old-kit" --out "<workspace>/my-story"
 ```
 
 The kit is copied intact into `episodes/ep001` (the original is unchanged), so every path inside it still resolves; its
@@ -432,8 +453,10 @@ draft art for single panels. Make it before any final panel art, for every page 
    labels the page with its ID and revision:
 
    ```sh
-   python3 .agents/skills/mangaloft-production/scripts/make_overview.py --kit . --stage storyboard \
-     --direction RTL --first-single --title "Episode 1, storyboard v3" --out reviews/overview-v003.png \
+   python3 "<kit>/.agents/skills/mangaloft-production/scripts/make_overview.py" \
+     --kit "<workspace>/my-story/episodes/ep001" --stage storyboard \
+     --direction RTL --first-single --title "Episode 1, storyboard v3" \
+     --out "<workspace>/my-story/episodes/ep001/reviews/overview-v003.png" \
      PG-001=v002 PG-002=v001 ...
    ```
 
@@ -532,7 +555,7 @@ When the setup card lists other languages, translation is its own checkpoint aft
   shapes, the artist chooses a shared shape or independent balloons. If reshaping a shared balloon would change the
   approved original, show both editions before asking.
 - **Visual difference check**, every page, the original paired with each translation (ja–en, ja–fr, …):
-  `scripts/make_language_overlay.py --original ja=<render> --translation en=<render> --out reviews/overlay-<page>-ja-en.png`.
+  `"<kit>/.agents/skills/mangaloft-production/scripts/make_language_overlay.py" --original ja=<render> --translation en=<render> --out "<episode folder>/reviews/overlay-<page>-ja-en.png"`.
   Both renders have the same size and crop, or the script stops. The original's ink is magenta, the translation's
   cyan, shared ink blue (blue can also be two different balloons overlapping). Cyan or magenta outside that language's
   balloons and text is a finding: a mis-tagged layer, or art changed in one edition only.
@@ -825,10 +848,10 @@ Use only supported language-tag/export capabilities.
 
 Give an agent with access to this kit and the app this prompt, replacing the bracketed brief and paths:
 
-> Use the `mangaloft-production` skill at `.agents/skills/mangaloft-production/SKILL.md` and follow the production playbook.
+> Use the `mangaloft-production` skill and follow the production playbook.
 > My brief is: [story, length, direction, languages, style, references, format and deliverables].
-> Work in [authorized kit path]. For an existing kit, read production.json and the current checkpoint first; preserve
-> approvals, selected assets and native handles. For a new kit, show the setup card, initialize records from my answers, draft the bible and
+> Work in [authorized story folder]. For an existing series, read production.json and the current checkpoint first; preserve
+> approvals, selected assets and native handles. For a new series, show the setup card, initialize records from my answers, draft the bible and
 > beats, then present G1. Use the default G1–G4 checkpoints and the design-sheet stop unless I explicitly change them. Self-review and correct within the
 > approved direction. Fill frames with cover, protect faces/props and inspect native balloon bodies/tails. Keep exact
 > prompts, attempts, references and repairs. Discover the live interface, respect document permission, save/reopen a
