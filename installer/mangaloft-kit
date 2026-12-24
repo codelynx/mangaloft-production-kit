@@ -32,7 +32,7 @@ use POSIX qw(strftime);
 use Unicode::Normalize qw(NFC);
 
 # Raise this with every released change to this file or starter/SKILL.md: only a higher number replaces an installed one.
-our $TOOL_VERSION = 2;
+our $TOOL_VERSION = 3;
 my $USUAL_ADDRESS = "http://127.0.0.1:47615/mcp";
 my $OFFICIAL = "https://github.com/codelynx/mangaloft-production-kit";
 my $SKILL = "mangaloft-production";

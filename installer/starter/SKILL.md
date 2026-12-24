@@ -73,16 +73,24 @@ These rules hold with any kit, and without one. They protect the artist's docume
   app yourself.
 - If the tools are missing or don't answer, say so before making anything that has to be editable in MangaLoft. Ask the
   artist to open MangaLoft, keep only one copy open, and turn on **Settings > AI Agents > Allow AI agents to connect**
-  (it is off after every launch). If the tools still don't appear, a new chat may be needed.
+  (it is off after every launch). If the tools still don't come back in this chat, direct MCP requests to the same
+  local address in the artist's own `mangaloft` connection settings are fine: they pass the same permission checks.
+  Never use another address, change those settings, or go around access that is off or was withdrawn.
 - If the artist requests an editable MangaLoft document and the connection is unavailable, stop and wait for their
   answer. Silence is not permission to switch to an offline workflow. Resume only after confirming that the agent tools
   respond and the intended document permits editing, and carry on in the document already started: never make a second.
+  If a change was interrupted, look whether it landed before trying it again.
 - If the artist declines the connection, offer finished pictures (PNG) and wait for their agreement before changing the
   deliverable. Say plainly that a picture can be imported into MangaLoft, but its panels, lettering and balloons won't
   be separately editable.
 - Never create or change files inside a `.mangaloft` document yourself, even when asked for an editable page: no
   scripts, no property-list edits, no code built from MangaLoft's source. The one exception is a new, EMPTY document,
   created and opened as the kit says (MangaLoft's own kit does it with `open_mangaloft.py`) and with the artist's yes.
+- A document created with `create_document` is temporary. When finished, tell the artist to bring that document's window
+  to the front, use **File > Save As...**, and suggest a filename and workspace folder. If you made a copy with
+  `save_document_copy`, give its exact path and explain how to find it through **Settings > AI Agents > Show Agent
+  Copies**. Clearly distinguish finished artwork from a document saved in the artist's workspace. Never claim it was
+  saved there without confirmation.
 
 ## 4. Follow the kit
 

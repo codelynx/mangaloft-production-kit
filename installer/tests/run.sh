@@ -80,7 +80,7 @@ ok "pinned" '[[ $(/usr/bin/jq -r "[.recordFormat,.id,.version,.sha256]|join(\" \
 ok "the record holds no local path" '[[ $(/usr/bin/jq .source "$space/伝説の 剣/mangaloft-kit.json") == null ]]'
 run "$python" "$init" --series "$space/伝説の 剣" --add-episode --pages 2
 ok "next episode" '[[ $code == 0 && -d "$space/伝説の 剣/episodes/ep002" ]]'
-run "$python" "$init" --adopt "$space/伝説の 剣/episodes/ep001" --out "$space/adopted" 
+run "$python" "$init" --adopt "$space/伝説の 剣/episodes/ep001" --out "$space/adopted"
 ok "adopted series is pinned" '[[ $code == 0 && -f "$space/adopted/mangaloft-kit.json" ]]'
 ok "installed kit unchanged" '[[ $(snapshot "$root") == $before ]]'
 run "$python" "$init" --out "$root/Productions/x" --title x $card
@@ -427,7 +427,7 @@ version=$(/usr/bin/jq -r .version "$repo/kit.json")
 kit="$repo/installer/mangaloft-kit"; agree "$repo"
 ok "the new kit installs beside the old one" '[[ $code == 0 && $("$own" list --json | /usr/bin/jq -r "[.kits[]|.version+\" \"+.state]|sort|join(\",\")") == "0.2.0-dev.2 ok,$version ok" && $(readlink "$HOME/.mangaloft/kits/mangaloft-production/current") == $version ]]'
 ok "the tool and the starter are the new ones" 'cmp -s "$own" "$repo/installer/mangaloft-kit" && cmp -s "$HOME/.agents/skills/mangaloft-production/SKILL.md" "$repo/installer/starter/SKILL.md"'
-ok "the starter carries the connection rules" 'grep -q "Silence is not permission" "$HOME/.agents/skills/mangaloft-production/SKILL.md"'
+ok "the starter carries the connection rules" 'grep -q "Silence is not permission" "$HOME/.agents/skills/mangaloft-production/SKILL.md" && grep -q "create_document. is temporary" "$HOME/.agents/skills/mangaloft-production/SKILL.md"'
 ok "an existing series stays on the old kit" '[[ $pin == *0.2.0-dev.2* && $(cat "$HOME/Series/mangaloft-kit.json") == $pin ]]'
 
 ok "the kit repository itself is unchanged" '[[ $(snapshot "$repo") == $repo_before ]]'
