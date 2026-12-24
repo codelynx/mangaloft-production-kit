@@ -5,8 +5,10 @@ import argparse
 import datetime
 import json
 import math
+import os
 import re
 import shutil
+import subprocess
 from pathlib import Path
 
 # The artist's row targets by paper (a pacing reference, not a grid). Custom paper needs --rows.
@@ -154,7 +156,7 @@ def seed_episode(folder, series, number, settings, pages, title, inherited):
     manifest["references"] = [dict(ref, inheritedFrom="series") for ref in inherited]
     manifest["nativeDocuments"] = [{
         "path": str(folder / document_name(series, number)),
-        "status": "planned: an empty package the agent creates and opens with the artist's yes (mkdir, then open -a); fallback File > Open or File > New",
+        "status": "planned: an empty package the agent creates and opens with the artist's yes (open_mangaloft.py --new); fallback File > Open or File > New",
     }]
     if settings.get("additionalLanguages"):
         manifest["gates"]["translations"] = {"status": "draft", "decisionId": None}
@@ -180,6 +182,88 @@ def seed_episode(folder, series, number, settings, pages, title, inherited):
         )
 
 
+RECORD_NAME = "mangaloft-kit.json"
+
+
+def installed_kit_record(parser):
+    """The pin for a series: which installed kit made it, with its contents checked now by mangaloft-kit. None when
+    the kit runs from its own folder instead of mangaloft-kit's store (<store>/<id>/<version>/)."""
+    kit = Path(__file__).resolve().parents[4]
+    if len(kit.parents) < 4 or kit.parents[1].name.lower() != "kits":
+        return None
+    home = kit.parents[3]
+    tool = kit.parents[2] / "bin" / "mangaloft-kit"
+    # By its place, not by its record: an interrupted installation can leave a kit there without one.
+    if kit.parents[2].name.lower() != ".mangaloft" and not tool.is_file():
+        return None
+    try:
+        answer = subprocess.run([str(tool), "list", "--json"], env={**os.environ, "HOME": str(home)},
+                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=60, check=True)
+        found = next(item for item in json.loads(answer.stdout)["kits"] if Path(item["path"]).resolve() == kit)
+    except (OSError, ValueError, KeyError, StopIteration, subprocess.SubprocessError) as error:
+        parser.error(f"could not check the installed kit {kit}: {error or type(error).__name__}")
+    if found["state"] == "unfinished":
+        parser.error(f"the installation of {kit} was not finished: it has no record. Nothing was written; tell the "
+                     "artist, and install this version again")
+    if found["state"] != "ok":
+        parser.error(f"the installed kit {kit} is {found['state']}: its files are not the ones that were installed. "
+                     "Nothing was written; tell the artist, and install this version again")
+    # A local path would reveal the artist's folders to whoever receives the series.
+    source = found["source"] if found["kind"] == "github" else None
+    return {"recordFormat": 1, "id": found["id"], "version": found["version"], "source": source,
+            "sha256": found["sha256"]}
+
+
+def write_kit_record(root, record):
+    if record:
+        (root / RECORD_NAME).write_text(json.dumps(record, indent=2) + "\n")
+
+
+def read_pin(parser, root):
+    """The series' kit record, or None for a series that has none. Anything unclear stops before writing."""
+    path = root / RECORD_NAME
+    if not path.exists() and not path.is_symlink():
+        return None
+    try:
+        pin = json.loads(path.read_text())
+    except (OSError, ValueError) as error:
+        parser.error(f"the series' kit record is unreadable: {path} ({error})")
+    if not isinstance(pin, dict) or type(pin.get("recordFormat")) is not int:
+        parser.error(f"the series' kit record has no valid recordFormat: {path}")
+    if pin["recordFormat"] != 1:
+        parser.error(f"the series' kit record has format {pin['recordFormat']}, which this kit cannot read: {path}")
+    patterns = {"id": r"[a-z0-9]+(-[a-z0-9]+)*", "version": r"[0-9]+\.[0-9]+\.[0-9]+(-[0-9a-z.]+)?", "sha256": r"[0-9a-f]{64}"}
+    for key, pattern in patterns.items():
+        if not isinstance(pin.get(key), str) or not re.fullmatch(pattern, pin[key]):
+            parser.error(f"the series' kit record needs a valid {key}: {path}")
+    return pin
+
+
+def check_pin(parser, root):
+    """A pinned series takes only the exact kit it names, proven by its digest."""
+    pin = read_pin(parser, root)
+    if pin is None:
+        return
+    own = installed_kit_record(parser)
+    wanted = f"{pin['id']} {pin['version']}"
+    where = f"~/.mangaloft/kits/{pin['id']}/{pin['version']}/"
+    if own is None:
+        parser.error(f"this series is pinned to {wanted}, and a kit used from its own folder cannot prove it is the "
+                     f"same one. Use the installed version in {where}, or ask the artist to move the series")
+    if any(pin[key] != own[key] for key in ("id", "version", "sha256")):
+        same = pin["id"] == own["id"] and pin["version"] == own["version"]
+        parser.error(f"this series is pinned to {wanted}, not to " +
+                     ("this kit, which has that name and version but different contents" if same
+                      else f"{own['id']} {own['version']}") +
+                     f". Use the version in {where}, or ask the artist to move the series")
+
+
+def refuse_inside_kit(parser, destination, record):
+    """An installed kit is read only: a story never goes into it (nor into the store around it)."""
+    if record and Path(__file__).resolve().parents[6] in destination.resolve().parents:
+        parser.error(f"the story belongs in the artist's folder, not in the installed kits: {destination}")
+
+
 def seed_series_bible(root):
     (root / "bible").mkdir()
     (root / "references").mkdir()
@@ -203,6 +287,7 @@ def add_episode(parser, args):
     series = read_series(parser, root)
     if not args.pages:
         parser.error("--add-episode needs --pages")
+    check_pin(parser, root)
     number = len(series["episodes"]) + 1
     folder = root / "episodes" / episode_id(number)
     if folder.exists():
@@ -229,6 +314,8 @@ def adopt(parser, args):
         parser.error(f"refusing to overwrite existing destination: {root}")
     if root == kit or kit in root.parents:
         parser.error("the series folder must be outside the kit")
+    kit_record = installed_kit_record(parser)
+    refuse_inside_kit(parser, root, kit_record)
     title = manifest.get("project") or kit.name
     episode = root / "episodes" / episode_id(1)
     shutil.copytree(kit, episode, ignore=shutil.ignore_patterns("*.mangaloft"))
@@ -261,6 +348,7 @@ def adopt(parser, args):
     series["episodes"].append({"id": episode_id(1), "folder": f"episodes/{episode_id(1)}",
                                "title": None, "status": "adopted from a flat kit"})
     write_series(root, series)
+    write_kit_record(root, kit_record)
     skipped = sorted(p.name for p in kit.rglob("*.mangaloft"))
     print(f"Adopted {kit} as {episode}: copied intact except relative document paths, now absolute (the original kit is unchanged); {len(approved)} "
           f"approved reference revisions listed for the series. Not copied: {', '.join(skipped) or 'no MangaLoft documents'} "
@@ -307,6 +395,8 @@ def main():
     root = args.out.expanduser().absolute()
     if root.exists():
         parser.error(f"refusing to overwrite existing destination: {root}")
+    kit_record = installed_kit_record(parser)
+    refuse_inside_kit(parser, root, kit_record)
     if not args.title.strip() or not args.language.strip() or not args.paper.strip():
         parser.error("title, language and paper must be nonempty")
     rows = args.rows or ROWS_BY_PAPER.get(args.paper)
@@ -335,6 +425,7 @@ def main():
     series["episodes"].append({"id": episode_id(1), "folder": f"episodes/{episode_id(1)}",
                                "title": args.episode_title, "status": "in progress"})
     write_series(root, series)
+    write_kit_record(root, kit_record)
     seed_episode(root / "episodes" / episode_id(1), args.title, 1, settings, args.pages,
                  args.episode_title, [])
     print(f"Created series {root} with episodes/{episode_id(1)}: {args.pages} page records; G1 draft; "

@@ -33,22 +33,27 @@ want to make or continue a manga. If you'd rather open each manga's own folder i
 
 ## Open your manga folders directly
 
-Keep the kit installed once. To use it from any story folder, paste this into Codex:
+Set the kit up once for your Mac, then make manga in any folder. Codex keeps a read-only copy of the kit in a hidden
+folder (`.mangaloft` in your home folder). Your stories stay where you put them. Paste this into Codex:
 
 > Set up MangaLoft for my Mac account so I can open any manga folder directly in Codex. Reuse my installed
-> MangaLoft Production Kit and follow section 7 of its SETUP.md. Ask before changing my account settings or
-> replacing anything. Leave my kit and manga files as they are, and tell me when to restart Codex.
+> MangaLoft Production Kit and follow section 7 of its SETUP.md. Ask before installing anything or changing my
+> account settings. Leave my manga files as they are, and tell me when to restart Codex.
 
 After any changes, quit and reopen Codex desktop, or start a new Codex CLI session. Open one of your manga
 folders and paste:
 
-> Confirm this chat is in my manga folder. Check that the mangaloft-production skill is available and call
-> MangaLoft's read_guide tool. Tell me whether both work, then stop.
+> Confirm this chat is in my manga folder. Check that the mangaloft-production skill is available, tell me which kit
+> version it would use, and call MangaLoft's read_guide tool. Tell me whether these work, then stop.
 
-Once both checks pass, you can open any of your manga folders with **File ▸ Open Folder…**. If you already use
-Terminal and your CLI supports it, run `codex app .` from that folder to open it in Codex desktop. Keep the kit
-in its installed location so the shared skill's links work. If you relaunch MangaLoft, turn on **Allow AI agents
+Once the checks pass, you can open any of your manga folders with **File ▸ Open Folder…**. If you already use
+Terminal and your CLI supports it, run `codex app .` from that folder to open it in Codex desktop. If you relaunch MangaLoft, turn on **Allow AI agents
 to connect** again.
+
+**Which kit?** A new manga uses the kit you installed. Each manga remembers its kit version, so an update never changes
+one you've already started. To work without a kit, say so: "Make this without a production kit." To use a kit made by
+someone else, give Codex its GitHub address, folder or ZIP. Codex shows you who made it and asks before installing it.
+A kit's text tells the agent what to do, so install only kits from people you trust.
 
 ## Start a new manga
 
@@ -64,6 +69,13 @@ The card covers choices like paper size, colour, reading direction, and letterin
 the **Command Line Developer Tools** for Python, choose **Install** and tell Codex when it finishes. After G1,
 you'll need image generation for art and Pillow for review sheets. Editing is free. Exporting requires
 **MangaLoft Plus**.
+
+### Make one quick page
+
+For a single page, such as a gag, Codex asks for the setup once, shows you one rough to approve, then finishes the page.
+
+> Use the `mangaloft-production` skill to make a quick one-page manga: a wizard and a hero find a legendary sword
+> that won't come out of its stone.
 
 ### Try an example
 
@@ -91,6 +103,8 @@ documents are never available to agents.
 
 ## Updating the kit
 
+If you set the kit up for your Mac, ask Codex: "Update my MangaLoft production kit." For a kit folder you work in:
+
 Unzip the new version beside your current kit. Copy its kit files into your current kit folder and keep working
 from that folder. Leave your existing `Productions` folder where it is, since the episode records point to documents
 at that location.
@@ -102,7 +116,7 @@ from the new kit. Copy its `kit.json` as well. Start a new Codex chat in your cu
 ## Help
 
 **Codex can't connect.** Check that **Allow AI agents to connect** is on and that you opened and trusted the
-whole kit folder. If it still can't connect, choose **Copy Connection Settings** in MangaLoft and paste the
+whole kit folder. Keep only one MangaLoft open: with two, Codex may talk to the wrong one. If it still can't connect, choose **Copy Connection Settings** in MangaLoft and paste the
 settings block into Codex. Ask it to check the address and fix the connection for this kit. After a setting
 changes, open a new chat in the kit folder for Codex to load it.
 

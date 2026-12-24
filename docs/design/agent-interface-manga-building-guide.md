@@ -23,7 +23,8 @@ reading direction; English and Japanese setting cues are not substitutes for the
 or working on a page already open, use the recorded settings and ask nothing. Other story details may stay proposals
 until the next checkpoint.
 
-Use the artist's chosen working folder. In this kit, productions go in `Productions/`.
+Use the artist's chosen working folder, never an installed kit. Only when the artist opened the kit's own folder do
+productions go in its `Productions/`.
 
 ```text
 production/
@@ -45,13 +46,14 @@ setup, escalation, a silent beat and a clearly changed final image.
 
 ## 2. Discover the running interface before producing final art
 
-In shipped MangaLoft on macOS, the artist launches the app normally, then turns on **Allow AI agents to connect**
+In shipped MangaLoft on macOS, the artist launches the app (or agrees that the agent does, with
+`scripts/open_mangaloft.py`), then turns on **Allow AI agents to connect**
 under **MangaLoft ▸ Settings ▸ AI Agents**. Use the URL in **Copy Connection Settings**. The listener is local to
 that Mac and the switch starts off at every launch. See the [Mac quickstart](manga-production-playbook.md#start-on-your-mac) to connect
 a local Codex chat.
 
 Query `tools/list` and read the returned descriptions and input schemas. The lasting working document is an empty
-`.mangaloft` folder the agent creates and, with the artist's yes, opens with `open -a` (MangaLoft fills it as a new
+`.mangaloft` folder the agent creates and, with the artist's yes, opens with `open_mangaloft.py --new` (MangaLoft fills it as a new
 document in place); otherwise the artist creates it. Use `list_documents` to match its title and path and verify edit access before any page changes.
 The artist can control access through **File ▸ AI Agent Access**, and the app takes a safety copy before the first
 agent change. Shared collaboration documents are excluded. Stop revokes permission. If the artist re-enables it,
@@ -360,9 +362,11 @@ authoring does not preserve an editor's undo history across reopening; saved che
 versions matter even when each live-session edit is undoable.
 
 Work in MangaLoft only through the agent interface. Never click, type into, launch, open files in or
-switch MangaLoft yourself (no computer use, screen control, AppleScript, `open` or keystrokes): several
+switch MangaLoft yourself (no computer use, screen control, AppleScript, `open` or keystrokes), except
+through the skill's `scripts/open_mangaloft.py`: several
 builds or instances can share the MangaLoft name and bundle ID, and only the one listening for agents
-answers you. The artist launches the app and opens documents. If the interface is unreachable or the
+answers you. The script uses the copy that is running and refuses when there are two. The artist opens
+every other document. If the interface is unreachable or the
 document isn't open, stop, name the blocked action, and tell the artist what to check; resume only after
 confirming the build, document and write access again. Opening REVIEW IMAGES in Preview, after the
 artist agrees, is still fine.

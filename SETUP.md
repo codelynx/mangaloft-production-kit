@@ -128,30 +128,51 @@ https://mangaloft.org/learn/production-kit.html, with that version's address; pa
 section 5. Don't install from `latest` yourself.
 
 
-## 7. Optional: connect from any manga folder
+## 7. Optional: use the kit from any manga folder
 
-Do this only when the artist asks to use MangaLoft from folders outside the kit. This setup applies to the
-artist's Codex account on this Mac, including desktop and CLI. Explain the two changes before doing them,
-and wait for the artist's agreement. Use the existing kit. There is no need to download it again, change
-the MangaLoft settings, or create a story.
+Do this only when the artist asks to use MangaLoft from folders outside the kit. It applies to the artist's Mac
+account, Codex desktop and CLI alike. First say in a few lines what will change, and wait for their agreement:
 
-1. Locate the installed kit as in section 1. Check that its `.agents/skills/mangaloft-production/SKILL.md` and
-   the two guides in `docs/design/` exist. In the user's `~/.agents/skills/` directory, make a symbolic link
-   named `mangaloft-production` to the installed kit's entire `.agents/skills/mangaloft-production` directory.
-   Use the kit's absolute path. Reuse a link that already resolves to this skill. If that name already points
-   somewhere else or is a real directory or file, leave it in place and ask the artist what to do. Check the
-   guide links from the skill's resolved directory so they still lead to the installed kit.
-2. Confirm the artist enabled **Allow AI agents to connect**. Check the kit's local address by initializing
-   the server and verifying that it reports MangaLoft and a tool contract. If it doesn't answer, have the
-   artist use **Copy Connection Settings** and follow the loopback address check in section 3. Use only the
-   verified local URL.
-3. Check the existing user-level entry with `codex mcp get mangaloft --json` if available. If a matching entry
-   is enabled, reuse it. For a new entry, use `codex mcp add mangaloft --url <verified-address>` with the artist's
-   approval. On desktop without the CLI, guide the artist through the **Plugins ▸ MCPs** settings in **Help**
-   in `START HERE.md`. A mismatched or disabled entry needs the artist's decision before editing. Preserve their
-   other MCP entries and settings.
-4. After changes, have the artist quit and reopen Codex desktop, or start a fresh Codex CLI session. Open a
-   story folder outside the kit. Use **Open your manga folders directly** in `START HERE.md` for the verification
-   prompt. Pass only when the new chat can load the shared skill and call MangaLoft's `read_guide`. Stop after
-   reporting the result. If the kit is later moved to another location, repair the link with the artist's
-   approval. An in-place kit update keeps the link working.
+- `~/.mangaloft/` holds a read-only copy of the kit, one folder per version, and the small `mangaloft-kit` command;
+- `~/.agents/skills/mangaloft-production/` holds a small starter skill that finds the right kit in a new chat;
+- Codex's account settings get a `mangaloft` connection, only if they don't have one.
+
+Their manga folders and the kit folder in Documents stay as they are. Work through these steps, one approval at a time:
+
+0. **Check what it needs.** The installer uses the Perl that comes with macOS: `/usr/bin/perl -MJSON::PP -e 1` must
+   print nothing. If macOS has no Perl, stop and use the kit from its own folder (sections 3 and 4). Installing needs
+   no Python; making a manga does, and that is checked when the artist starts one.
+1. **Install.** Locate the kit folder as in section 1; it needs `installer/mangaloft-kit` (version 0.2.0 or later).
+   Codex may ask to write outside the open folder. Run, with `<tag>` as above:
+
+   ```sh
+   "<kit>/installer/mangaloft-kit" install https://github.com/codelynx/mangaloft-production-kit/releases/tag/<tag>
+   ```
+
+   Without network access, use `"<kit>"` in place of the address; `update` then can't fetch new versions by itself.
+   The first run installs nothing: it prints the kit's source, author, licence and digest, and exits with code 3. Show
+   these to the artist, and after their yes run the command it printed, with its `--trust` value. Never pass `--trust`
+   without that yes.
+2. **If it refuses.** A skill named `mangaloft-production` may already be there, for example a link made by an earlier
+   version of this section. The command leaves it alone. Tell the artist what it is and where it points, and move it
+   aside only after their yes. Then repeat step 1.
+3. **Check the connection.** The install ends with a `Connection:` line about the ACCOUNT's settings, not this folder's:
+   - `ok`: reuse it.
+   - `missing`: with the artist's yes, run `codex mcp add mangaloft --url http://127.0.0.1:47615/mcp`. First check that
+     MangaLoft answers there; if it doesn't, use **Copy Connection Settings** and the address check in section 3.
+   - `different`: explain what is there and what MangaLoft uses, and let the artist decide. Change nothing yourself first.
+   - `unknown`: have the artist look in **Plugins ▸ MCPs**, as in **Help** in `START HERE.md`.
+
+   Leave their other connections and settings as they are. `~/.mangaloft/bin/mangaloft-kit list --connection` repeats
+   the check.
+4. **Verify in a new chat.** Have the artist quit and reopen Codex desktop, or start a new CLI session, open a manga
+   folder outside the kit, and paste the check from **Open your manga folders directly** in `START HERE.md`. Pass only
+   when that chat finds the starter skill, names the kit version, and calls MangaLoft's `read_guide`. An answer in this
+   setup chat proves neither. Stop after reporting the result.
+
+Codex decides when a skill fits a request, so an ordinary sentence may not always start it. Naming the
+`mangaloft-production` skill in the request does.
+
+**Later.** `~/.mangaloft/bin/mangaloft-kit update` installs a newer release beside the old one. MangaLoft's own kit
+updates on the artist's request; for anyone else's, the command shows what changed and waits for their yes again. New series use the new
+version; a series already started keeps the version in its `mangaloft-kit.json`.

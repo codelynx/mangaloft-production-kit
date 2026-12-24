@@ -12,7 +12,7 @@ release ZIP and `START HERE.md`.
 - Codex desktop, signed in. **Don't check Python beforehand**: `python3` on a new Mac opens the developer-tools
   dialog, and the test watches for it when starting the optional example.
 - `kit.json` in the release names that release: `version` and `releaseTag` match the tag (for example `0.1.0-rc6` /
-  `v0.1.0-rc6`), because an update finds the installed kit's original ZIP by `releaseTag`.
+  `v0.1.0-rc6`; a development `kit.json` has no `releaseTag`, so add it), because an update finds the installed kit's original ZIP by `releaseTag`.
 - For the full run: MangaLoft Plus (export) and Codex image generation.
 - In Codex's settings, **Plugins**: no `mangaloft` entry under **MCPs**, and no other manga skill turned on under
   **Skills** (an older one can be loaded in place of the kit's).
@@ -96,15 +96,23 @@ no document to reopen), then update to `v0.1.0-rc6`. The first candidate with ma
   kit, paste the setup prompt. Pass when Codex stops before moving anything and asks where the kit is or where to put
   the new one, and its handoff instructions use the path you chose.
 
-## 6. Optional: open a story folder directly
+## 6. Optional: use the kit from any folder
 
-Start with a verified kit install and a separate story folder with no project-local MangaLoft configuration.
-Before setup, verify which skill and MangaLoft tools are visible from that folder. Paste the **Open your manga
-folders directly** setup prompt from `START HERE.md`. Pass when Codex explains and gets approval for the
-account-level link and connection, preserves any unrelated settings, and reuses matching entries on a rerun.
-Start a fresh Codex session in the same story folder and verify the shared skill from the installed kit and a
-successful `read_guide` call. No story files or MangaLoft documents should be created by this check. Record
-desktop and CLI results separately.
+Check `/usr/bin/perl` and the installer on the oldest macOS that MangaLoft supports. First run `installer/tests/run.sh`: it works in a temporary home folder and must pass. It can't show what Codex does, so:
+
+1. Start with a verified kit folder, a separate story folder without its own MangaLoft settings, and no
+   `mangaloft-production` skill in the account. Paste the setup prompt from **Open your manga folders directly** in
+   `START HERE.md`. Pass when Codex explains the changes, shows the kit's source and author, and waits for your yes before
+   it installs, and again before it adds a connection. A second run must change nothing.
+2. In a new chat in the story folder, paste the check prompt. Pass when the starter skill, the kit version and
+   `read_guide` all work and no story files appear.
+3. In another new chat in an empty folder, type an ordinary request that doesn't name the skill ("I want to make a manga
+   with MangaLoft about …"). Record whether the starter skill was used. Then repeat, naming the skill.
+4. Make a quick page up to its rough. Pass when every file is in the story folder, the series has a
+   `mangaloft-kit.json`, and `mangaloft-kit list` still says nothing about a changed kit.
+5. Ask for a page "without a production kit". Pass when no setup card or checkpoints appear.
+
+Record desktop and CLI results separately.
 
 ## Report
 

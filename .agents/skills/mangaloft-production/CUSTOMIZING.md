@@ -3,6 +3,10 @@
 The skill offers art styles from `assets/styles.json`. Edit it to make the list your own: rename looks, rewrite
 prompts, add or remove entries. The agent reads only this file, so it works without network access or other folders.
 
+Edit a copy of the kit that you keep in your own folder. A kit installed under `~/.mangaloft/kits/` is read only, and a
+released version never changes. To install your copy, give it its own `id` and `name` in `kit.json`, raise `version`
+with each change, and run `mangaloft-kit install <folder>`.
+
 ## An entry
 
 ```json
