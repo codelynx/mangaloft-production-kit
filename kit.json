@@ -2,17 +2,18 @@
   "kitFormat": 1,
   "id": "mangaloft-production",
   "name": "MangaLoft Production Kit",
-  "version": "0.2.0-dev.5",
+  "version": "0.2.0-rc1",
   "author": "MangaLoft",
   "license": "CC0-1.0, CC-BY-4.0 and MIT (see LICENSE.md)",
   "source": "https://github.com/codelynx/mangaloft-production-kit",
   "entry": ".agents/skills/mangaloft-production/SKILL.md",
   "skill": "mangaloft-production",
+  "releaseTag": "v0.2.0-rc1",
   "tested": {
     "mangaloft": "1.3.0 (46)",
     "toolContract": 8,
     "client": "Codex desktop",
-    "clientVersion": "ChatGPT 26.1212.21740",
-    "date": "2026-12-16"
+    "clientVersion": null,
+    "date": null
   }
 }
