@@ -15,6 +15,8 @@ release ZIP and `START HERE.md`.
   `v0.1.0-rc6`; a development `kit.json` has no `releaseTag`, so add it), because an update finds the installed kit's original ZIP by `releaseTag`.
 - `README.md`, `START HERE.md` and `SETUP.md` describe this release: read all three against the changes since the last
   one. For the public release, the setup address in `README.md` and `SETUP.md`, and on the website, names its tag.
+  So do the download, ZIP name and install address under **Set up from Terminal** in `README.md`. Rehearse that section
+  with a temporary home and the standard macOS PATH, so a separate `codex` can't hide a problem.
 - For the full run: MangaLoft Plus (export) and Codex image generation.
 - In Codex's settings, **Plugins**: no `mangaloft` entry under **MCPs**, and no other manga skill turned on under
   **Skills** (an older one can be loaded in place of the kit's).

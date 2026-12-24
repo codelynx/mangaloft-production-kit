@@ -16,6 +16,63 @@ You can work from the kit workspace or use the one-time setup to open each manga
 To download it yourself, get the ZIP from
 [Releases](https://github.com/codelynx/mangaloft-production-kit/releases).
 
+## Set up from Terminal
+
+Prefer typing commands? These set the kit up for your Mac account, so you can open any manga folder in Codex. You need
+MangaLoft and the ChatGPT desktop app installed. Use one Terminal window for all the steps, and stop if a command fails.
+
+1. Download the kit into a temporary folder, check it against its published checksum, and unzip it:
+
+   ```sh
+   cd "$(mktemp -d)" &&
+   base="https://github.com/codelynx/mangaloft-production-kit/releases/download/v0.2.0" &&
+   zip="MangaLoft-Production-Kit-0.2.0.zip" &&
+   curl -fLO "$base/$zip" &&
+   curl -fLO "$base/$zip.sha256" &&
+   shasum -a 256 -c "$zip.sha256" &&
+   unzip -q "$zip"
+   ```
+
+   Continue only if it says `MangaLoft-Production-Kit-0.2.0.zip: OK`.
+
+2. Let this Terminal window find the `codex` command inside the ChatGPT app, if you don't have it separately:
+
+   ```sh
+   if ! command -v codex >/dev/null 2>&1; then
+     export PATH="/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin:$PATH"
+   fi
+   ```
+
+3. Install the kit. The first run installs nothing: it shows who made the kit and prints a second command ending in
+   `--trust sha256:…`. It stops there on purpose (exit code 3) to wait for your yes. Run the second command if you agree.
+
+   ```sh
+   "MangaLoft Production Kit/installer/mangaloft-kit" install https://github.com/codelynx/mangaloft-production-kit/releases/tag/v0.2.0
+   ```
+
+4. Look at the `Connection:` line at the end:
+   - `ok`: nothing to do.
+   - `missing`: connect Codex to MangaLoft with `codex mcp add mangaloft --url http://127.0.0.1:47615/mcp`.
+   - `different`: Codex already has another `mangaloft` connection. Look at what it is before you change it.
+   - `unknown`: the `codex` command wasn't found or didn't answer. Follow "Set it up by hand" in
+     [START HERE](START%20HERE.md).
+
+5. Check the setup. It should say `Starter skill: in place` and `Connection: ok`:
+
+   ```sh
+   ~/.mangaloft/bin/mangaloft-kit list --connection
+   ```
+
+6. That checks the settings only. To check the real connection, turn on **Allow AI agents to connect** in MangaLoft's
+   **Settings…**, quit and reopen the ChatGPT app, open a manga folder in Codex and paste this into a new chat:
+
+   > Check that the mangaloft-production skill is available, tell me which kit version you would use, and call
+   > MangaLoft's read_guide tool. Report whether everything works, then stop.
+
+If the install stops because a `mangaloft-production` skill is already there, follow section 7 of [SETUP](SETUP.md).
+
+To update a kit installed this way, run `~/.mangaloft/bin/mangaloft-kit update mangaloft-production`.
+
 ## What you can do
 
 - **Make a full series.** Go from an idea to finished pages, approving each step.

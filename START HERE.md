@@ -10,7 +10,8 @@ Made by MangaLoft for use with Codex. Independently published and unaffiliated w
 
 You need a Mac with **MangaLoft 1.3 or later** and a current **Codex desktop app** or **Codex CLI**. Unzip the kit
 and keep the whole folder together. That **MangaLoft Production Kit** folder is **your manga workspace**. If you
-want Codex to download or update it for you, use the setup prompt in the [README](README.md).
+want Codex to download or update it for you, use the setup prompt in the [README](README.md). If you prefer Terminal,
+see [Set up from Terminal](README.md#set-up-from-terminal).
 
 1. In MangaLoft, open **Settings…**. At the bottom, under **AI Agents**, turn on **Allow AI agents to connect**.
    On first use, read the notice and choose **Allow Connections** if you agree. Turn the switch on again after
