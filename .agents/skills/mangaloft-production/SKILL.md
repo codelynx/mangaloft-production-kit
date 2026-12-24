@@ -40,11 +40,13 @@ Use the full loop for a story of two or more pages, a series episode, or wheneve
 stops before the finished page (playbook: Quick page):
 
 1. **Setup, one message.** Ask for paper and art style unless the brief names them (never propose either), propose the
-   other settings in one line, and ask to create and open the document. Create nothing until the artist answers.
+   other settings in one line (dialogue 12 pt; the tools' own 32 pt default is too large for a page), and ask to
+   create and open the document. Create nothing until the artist answers.
 2. **One rough.** Show one loose rough of the whole page, with the numbered dialogue and one look line per character in
    the text. STOP until the artist approves it; no final art before that.
 3. **Finish without another stop:** final panels, native frames, balloons and lettering, any translations, the
-   self-review, then show the finished page.
+   self-review, then show the finished page and ask the artist to save it with ⌘S in MangaLoft, then close and reopen
+   it. Never say the document is saved because your edits succeeded: only the artist's save keeps it.
 
 Only the stops are fewer. Every rule under Visual and operational rules still applies: work only through the agent
 interface, keep art, balloons and dialogue as separate editable objects, and re-render after each correction.

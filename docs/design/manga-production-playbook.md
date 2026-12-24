@@ -173,7 +173,8 @@ leaves open:
 - Paper and art style, without proposing either. Style must be answered here, because there is no later style stop; if
   the artist asks for ideas, offer a few from `assets/styles.json` by name and "looks like" line.
 - One line of proposed settings to correct or accept: colour mode, reading direction and binding, lettering
-  orientation, output, dialogue size, language and any translations.
+  orientation, output, dialogue size (12 pt; the tools' own 32 pt default is too large for a page), language and any
+  translations.
 - "May I create and open `<path>` in MangaLoft?"
 
 After the answers, run `init_project.py` with `--pages 1` and `--out "<workspace>/<title>"` (the page gets its own

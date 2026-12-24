@@ -92,6 +92,9 @@ Depending on its permission mode, Codex may ask before each MangaLoft step. **Al
 **Always allow** stops the question for that one tool, also in later chats. It suits tools that only look, such as
 `list_documents` and `describe_page`; for tools that change your pages, choose what you're comfortable with.
 
+If you want a different permission mode, change it between messages, not while Codex is working. After a change in the
+middle of a task, MangaLoft's tools can be refused until you send your next message.
+
 ## Save your work
 
 With this kit, Codex normally creates the document in your manga's folder, after asking you. Save it there with

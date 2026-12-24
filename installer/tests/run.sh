@@ -432,7 +432,7 @@ settings=(--pages 1 --direction RTL --binding rightToLeft --language ja --paper 
 init 0.2.0-dev.2 --out "$HOME/Series" --title Series "${settings[@]}"; pin=$(cat "$HOME/Series/mangaloft-kit.json")
 version=$(/usr/bin/jq -r .version "$repo/kit.json")
 kit="$repo/installer/mangaloft-kit"; agree "$repo"
-ok "the new kit installs beside the old one" '[[ $code == 0 && $("$own" list --json | /usr/bin/jq -r "[.kits[]|.version+\" \"+.state]|sort|join(\",\")") == "0.2.0-dev.2 ok,$version ok" && $(readlink "$HOME/.mangaloft/kits/mangaloft-production/current") == $version ]]'
+ok "the new kit installs beside the old one" '[[ $code == 0 && $("$own" list --json | /usr/bin/jq -r "[.kits[]|.version+\" \"+.state]|join(\"\n\")" | sort) == "$(print -l "0.2.0-dev.2 ok" "$version ok" | sort)" && $(readlink "$HOME/.mangaloft/kits/mangaloft-production/current") == $version ]]'
 ok "the tool and the starter are the new ones" 'cmp -s "$own" "$repo/installer/mangaloft-kit" && cmp -s "$HOME/.agents/skills/mangaloft-production/SKILL.md" "$repo/installer/starter/SKILL.md"'
 ok "the starter carries the connection rules" 'grep -q "Silence is not permission" "$HOME/.agents/skills/mangaloft-production/SKILL.md" && grep -q "create_document. is temporary" "$HOME/.agents/skills/mangaloft-production/SKILL.md"'
 ok "an existing series stays on the old kit" '[[ $pin == *0.2.0-dev.2* && $(cat "$HOME/Series/mangaloft-kit.json") == $pin ]]'
