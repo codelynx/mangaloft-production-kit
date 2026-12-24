@@ -65,6 +65,13 @@ the **Command Line Developer Tools** for Python, choose **Install** and tell Cod
 you'll need image generation for art and Pillow for review sheets. Editing is free. Exporting requires
 **MangaLoft Plus**.
 
+### Make one quick page
+
+For a single page, such as a gag, Codex asks for the setup once, shows you one rough to approve, then finishes the page.
+
+> Use the `mangaloft-production` skill to make a quick one-page manga: a wizard and a hero find a legendary sword
+> that won't come out of its stone.
+
 ### Try an example
 
 > Use the `mangaloft-production` skill. Check Python first. I want a two-page comedy manga in English, read left

@@ -16,7 +16,7 @@ Discover live schemas; do not assume a tool/build, port, language feature or per
 Every project is a series; a one-shot is a series with one episode (playbook: Series and episodes). For an existing
 series, read series.json, the series bible and episode summaries, then the episode's production.json, brief, current
 checkpoint and latest review. `agentToolContractVersion` in production.json is the MangaLoft tool-contract version the kit was last tested against; compare it with `serverInfo.toolContractVersion` from `initialize` (or `_meta` in `tools/list`), and if the running app reports a higher number, re-read the tool schemas before relying on the kit's habits. Reconcile paths with actual
-artifacts and live app identities. Do not blindly replay creation scripts. For a new series, first show the playbook's setup card as its OWN message and stop: G1
+artifacts and live app identities. Do not blindly replay creation scripts. For one standalone page, follow Quick page below. For any other new series, first show the playbook's setup card as its OWN message and stop: G1
 comes after the answers (create no document or frames until the artist has confirmed paper, colour mode, reading
 direction, binding and output; ask for paper and art style without proposing either). A brief that names a value is
 an answer to confirm, not one to assume; a brief that says pages are shown alone does not settle the binding: offer
@@ -25,6 +25,23 @@ at the artist's authorized destination. It seeds files only; no app access, gene
 For the next episode, add it with `init_project.py --series … --add-episode` (no setup card: series settings, style
 and approved references carry forward; ask only what changes). New facts stay in the episode's canon candidates until
 the artist approves them for the series bible. Ask only about unresolved choices affecting the next step. New stories need not inherit the demo's genre, cast, panel grid or page count.
+
+## Quick page (one standalone page)
+
+Use this instead of the production loop when the artist asks for something quick, or the brief is one standalone page
+(a gag, a short scene). Say in the setup message that this is the quick page and that the full process is available.
+Use the full loop for a story of two or more pages, a series episode, or whenever the artist asks for it. It has two
+stops before the finished page (playbook: Quick page):
+
+1. **Setup, one message.** Ask for paper and art style unless the brief names them (never propose either), propose the
+   other settings in one line, and ask to create and open the document. Create nothing until the artist answers.
+2. **One rough.** Show one loose rough of the whole page, with the numbered dialogue and one look line per character in
+   the text. STOP until the artist approves it; no final art before that.
+3. **Finish without another stop:** final panels, native frames, balloons and lettering, any translations, the
+   self-review, then show the finished page.
+
+Only the stops are fewer. Every rule under Visual and operational rules still applies: work only through the agent
+interface, keep art, balloons and dialogue as separate editable objects, and re-render after each correction.
 
 ## Production loop
 

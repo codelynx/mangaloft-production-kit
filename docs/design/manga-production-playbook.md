@@ -59,6 +59,8 @@ launches. To keep another open document out of the connection, choose **File ▸
 
 ## Start a project
 
+For one standalone page, use the shorter [quick page](#quick-page).
+
 Give the agent a brief: story purpose, length, direction, language, style, existing references, output format and
 working destination. Unknown story details may remain proposals until the next checkpoint. Do not infer RTL from
 Japanese or invent a different genre because the demonstration used fantasy comedy.
@@ -83,6 +85,8 @@ restart) and wait. The operator
 of an eval also records which commit was launched: two builds can report the same contract.
 
 ### Setup card (a new project only)
+
+A [quick page](#quick-page) asks for its setup in one shorter message instead.
 
 Before creating a document or laying out frames, show the artist ONE setup card. Fill each line from the brief first,
 then the artist's saved defaults, then your own suggestion, and give one concrete value per line, except paper and art
@@ -132,6 +136,65 @@ only and refuses an existing destination. It does not generate images, launch Ma
 or approve a gate. Edit the brief and fill the bible/beat records before presenting G1. To continue an existing
 project, read its records instead of running the initializer over it; to start the next episode, see
 [Series and episodes](#series-and-episodes).
+
+## Quick page
+
+For one standalone page: a gag, a short scene, a style test. The full checkpoints protect long stories from expensive
+rework; on a single page they cost more than redrawing it. The quick page keeps the two decisions that matter, setup
+and the rough, and drops the separate stops for story, style sample, design sheets and representative page.
+
+**When.** The artist asks for something quick, or the brief is one standalone page. Use the full process for two or more
+story pages, a series episode, a publisher's print spec, or when the artist asks for it. Unsure: ask in the setup message.
+
+**1. Setup, in one message.** Say this is the quick page and that the full process is available. Ask for what the brief
+leaves open:
+- Paper and art style, without proposing either. Style must be answered here, because there is no later style stop; if
+  the artist asks for ideas, offer a few from `assets/styles.json` by name and "looks like" line.
+- One line of proposed settings to correct or accept: colour mode, reading direction and binding, lettering
+  orientation, output, dialogue size, language and any translations.
+- "May I create and open `<path>` in MangaLoft?"
+
+After the answers, run `init_project.py` with `--pages 1`, add `"workflow": "quick-page"` to `settings` in the episode's
+`production.json`, and open and check the document as in [Series and episodes](#series-and-episodes), step by step. Set
+the original language and every translation with `set_document_settings` BEFORE any page work:
+the agent can set the original language only while the document is blank. After that the artist sets it in
+**File ▸ Document Settings ▸ Languages**.
+
+**2. One rough, then stop.** Draw one loose rough of the whole page ([the storyboard](#the-storyboard-ネーム-see-the-whole-episode-before-final-art),
+step 2), with room for each balloon. No native frames are needed yet. The message gives:
+- the rough's full path;
+- the dialogue, numbered in reading order with its speaker, and any sound effects;
+- one look line per character;
+- the story in one sentence: the setup, and the payoff in the last panel.
+
+Self-review first: the joke or scene reads from the picture and dialogue alone, reading order is clear, and hands and
+props make sense. The artist's approval covers the story, looks and layout. Changes go into a new rough.
+
+**3. Finish.** Without another stop:
+- Draw each panel's final art from the approved rough, at its frame's ratio, with no lettering or balloons in it. Check
+  that characters and props match from panel to panel.
+- Build native frames, art, balloons, tails and lettering. Use one dialogue font on the page unless a line's delivery
+  calls for another. A sound effect is native text when that can carry the look; a picture otherwise, one per language.
+- Translate only the languages the artist listed, following [Translations](#translations) without its separate stop.
+  Look at a render of every language: a line pitch or balloon that suits one language can look loose or cramped in another.
+- Run the Lettering self-review, and Localization when there are translations. Fix, render again and check.
+
+**4. Show the finished page.** Give the page's full path, one self-review line, anything still open, and the export
+steps ([Sequence review](#sequence-review-and-delivery)). Ask the artist to save (⌘S) and reopen the document. With
+translations, say how to see one language at a time: the eye button at the top right of the page editor, then the globe
+menu. With **All languages** chosen, the translations are drawn on top of each other. A fix the artist asks for goes
+straight to that fix.
+
+**Records.** Keep prompts, the approved rough and the selected attempts as usual. In `production.json`, the rough's
+approval is one decision that approves G1 and G2; Image Board, sheets and G3 are `waived` by the
+artist's setup answer, once the setup message has said this is the quick page; G4 is the artist's approval of the finished page. Record an approval only when the artist gives it.
+
+**The same page in another style.** Add a page and reuse the approved rough and dialogue. Ask only for the style if the
+artist hasn't named it, then finish; no new rough unless the layout changes.
+
+**When it grows.** If the artist wants more story, move to the full process in the same folder. The page keeps its
+approvals; write its look lines into the series bible with the artist, and draw design sheets for recurring characters
+before the next storyboard.
 
 ## Kit layout
 
