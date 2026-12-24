@@ -33,6 +33,13 @@ print '#!/bin/sh\necho "$PWD $*" >> "$FAKE_LOG"\n[ -f "$FAKE_CODEX" ] || exit 1\
 print '#!/bin/sh\nfor a; do last=$a; done\nf="$FAKE_WEB/$(printf %s "$last" | shasum | cut -c1-40)"\n[ -f "$f" ] || exit 22\ncat "$f"' > "$work/fake/curl"
 chmod +x "$work/fake/"*
 export FAKE_LOG="$work/codex.log" FAKE_CODEX="$work/codex.json" FAKE_WEB="$work/web"
+
+# A codex that never answers: started now because the tool waits 20 seconds for it, looked at near the end.
+mkdir -p "$work/hung/bin" "$work/hung/home"
+print '#!/bin/sh\nexec sleep 60' > "$work/hung/bin/codex"; chmod +x "$work/hung/bin/codex"
+( began=$SECONDS; HOME="$work/hung/home" PATH="$work/hung/bin:/usr/bin:/bin" "$repo/installer/mangaloft-kit" list --connection > "$work/hung/out" 2>&1
+	print $((SECONDS - began)) > "$work/hung/seconds" ) &
+hung=$!
 serve() { cp "$2" "$FAKE_WEB/$(printf %s "$1" | shasum | cut -c1-40)"; }
 # The tool fixes its own PATH; this copy looks in the fake folder first. Nothing else differs.
 mkdir -p "$work/tool"; cp -R "$repo/installer/starter" "$work/tool/"
@@ -430,6 +437,8 @@ ok "the tool and the starter are the new ones" 'cmp -s "$own" "$repo/installer/m
 ok "the starter carries the connection rules" 'grep -q "Silence is not permission" "$HOME/.agents/skills/mangaloft-production/SKILL.md" && grep -q "create_document. is temporary" "$HOME/.agents/skills/mangaloft-production/SKILL.md"'
 ok "an existing series stays on the old kit" '[[ $pin == *0.2.0-dev.2* && $(cat "$HOME/Series/mangaloft-kit.json") == $pin ]]'
 
+wait $hung
+ok "a codex that hangs is given up after 20 seconds" '[[ $(<"$work/hung/out") == *"Connection: unknown"*"did not answer"* && $(<"$work/hung/seconds") -lt 35 ]]'
 ok "the kit repository itself is unchanged" '[[ $(snapshot "$repo") == $repo_before ]]'
 print "$passed passed, $failed failed"
 [[ $failed == 0 ]]

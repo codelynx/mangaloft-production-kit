@@ -94,7 +94,11 @@ Depending on its permission mode, Codex may ask before each MangaLoft step. **Al
 
 ## Save your work
 
-A document Codex creates starts in a temporary place. Save it yourself once, in your manga's folder:
+With this kit, Codex normally creates the document in your manga's folder, after asking you. Save it there with
+**File ▸ Save** (⌘S).
+
+Sometimes, for example when you work without a kit, Codex makes a document in a temporary place instead and tells you
+so. Save that one yourself once, in your manga's folder:
 
 1. In MangaLoft, click the window Codex names.
 2. Choose **File ▸ Save As…** (⇧⌘S), not **Save**. Some versions of MangaLoft save to the temporary place when you
@@ -127,7 +131,7 @@ from that folder. Leave your existing `Productions` folder where it is, since th
 at that location.
 
 In Finder, press **Command–Shift–.** to show hidden files. Replace the skill folder at
-`.agents/skills/mangaloft-production/`, the two guides in `docs/design/`, and the licence and instruction files
+`.agents/skills/mangaloft-production/`, the `installer` folder, the two guides in `docs/design/`, and the licence and instruction files
 from the new kit. Copy its `kit.json` as well. Start a new Codex chat in your current kit folder when you resume.
 
 ## Help

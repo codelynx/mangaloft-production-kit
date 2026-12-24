@@ -280,13 +280,15 @@ The agent asks once to create and open it (above: Connect before the first app w
 agent's own `mkdir` (no `-p`) just created the folder; an existing folder or a retry is never opened. In order, before
 any page work:
 1. Match the document in `list_documents` by title AND path and confirm write access (the first MCP write follows).
-2. A new document starts with six blank publishing pages. Bring them to the episode's confirmed count BEFORE setting
-   the binding, while the pages still pair as 1, 2–3, 4–5, 6: each call can need the artist's approval, and a pair goes
-   in one. Remove from the end with `edit_pages` trashSpread (for one page: 6, then 4–5, then 2–3; a single page where
-   the count needs it), or add with `add_page`. Read the count back before assigning page IDs or laying out frames.
-3. `set_document_settings`: the confirmed binding, paper preset, colour mode and languages; read them back with
+2. `set_document_settings`: the confirmed binding, paper preset, colour mode and languages; read them back with
    `describe_document`. Only B4 Commercial and B5 Doujinshi are presets: for custom paper the artist sets the confirmed
    dimensions in MangaLoft, and the agent reads them back before layout.
+3. Only after the settings, change the page count: MangaLoft refuses settings once the page list has changed. A new
+   document starts with six blank publishing pages. Bring them to the episode's confirmed count with `add_page`, or
+   with `edit_pages` trashSpread from the end, a whole spread per call, because each call can need the artist's
+   approval. For one page: 6, then 4–5, then 2–3. Single binding has no spreads; MangaLoft takes neighbouring pairs
+   there: 5–6, then 3–4, then 2 (one page per call if a pair is refused). Read the count back before assigning page IDs
+   or laying out frames.
 
 If the artist creates it instead, give that exact name and folder. Record the path in `nativeDocuments`, and match it in `list_documents` by title AND path.
 

@@ -32,7 +32,7 @@ use POSIX qw(strftime);
 use Unicode::Normalize qw(NFC);
 
 # Raise this with every released change to this file or starter/SKILL.md: only a higher number replaces an installed one.
-our $TOOL_VERSION = 4;
+our $TOOL_VERSION = 5;
 my $USUAL_ADDRESS = "http://127.0.0.1:47615/mcp";
 my $OFFICIAL = "https://github.com/codelynx/mangaloft-production-kit";
 my $SKILL = "mangaloft-production";
@@ -449,11 +449,16 @@ sub install_tool {
 sub connection_state {
 	return ("unknown", "the codex command was not found; check Plugins > MCPs in Codex") unless $CODEX;
 	my $answer = "";
+	my $process;
 	my $finished = eval {
-		local $SIG{ALRM} = sub { die "timeout\n" };
+		local $SIG{ALRM} = sub {
+			# Closing the pipe waits for codex, so a codex that hangs has to be stopped first.
+			kill("KILL", $process) if $process;
+			die "timeout\n";
+		};
 		alarm 20;
 		# From /, so a project's own settings do not count as the account's.
-		my $process = open(my $in, "-|");
+		$process = open(my $in, "-|");
 		die "fork\n" unless defined $process;
 		unless ($process) {
 			chdir "/";
@@ -480,7 +485,7 @@ sub connection_state {
 }
 
 sub report_connection {
-	my ($state, $detail) = connection_state();
+	my ($state, $detail) = @_;
 	say_line("Connection: $state - $detail");
 	say_line("  Nothing was changed. Ask the artist what to do with this entry.") if $state eq "different";
 	say_line("  Nothing was changed. With the artist's yes: codex mcp add mangaloft --url $USUAL_ADDRESS") if $state eq "missing";
@@ -647,7 +652,7 @@ sub command_install {
 	usage() unless defined $source && length $source;
 	my ($kit, $files, $digest, $origin) = get_kit($source);
 	my $code = place_kit($kit, $files, $digest, $origin, $trust, $make_default);
-	report_connection() if $code == 0;
+	report_connection(connection_state()) if $code == 0;
 	return $code;
 }
 
@@ -713,7 +718,7 @@ sub command_list {
 		say_line("$kit->{id} $kit->{version}" . (@notes ? " (" . join(", ", @notes) . ")" : "") . " - " . ($kit->{source} || "source unknown"));
 	}
 	say_line("Starter skill: " . ($starter eq "ours" ? "in place" : $starter));
-	report_connection() if $connection;
+	report_connection($connection, $detail) if $connection;
 	return 0;
 }
 

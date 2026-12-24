@@ -142,7 +142,8 @@ Their manga folders and the kit folder in Documents stay as they are. Work throu
 0. **Check what it needs.** The installer uses the Perl that comes with macOS: `/usr/bin/perl -MJSON::PP -e 1` must
    print nothing. If macOS has no Perl, stop and use the kit from its own folder (sections 3 and 4). Installing needs
    no Python; making a manga does, and that is checked when the artist starts one.
-1. **Install.** Locate the kit folder as in section 1; it needs `installer/mangaloft-kit` (version 0.2.0 or later).
+1. **Install.** Locate the kit folder as in section 1; it needs `installer/mangaloft-kit` (version 0.2.0 or later;
+   offer to update an older kit first: to the release the artist names, section 5, or the latest stable one, section 6).
    Codex may ask for network access and to write outside the open folder. Install from GitHub, with the `releaseTag`
    in that folder's `kit.json` as `<tag>`, also when the artist says to reuse their installed kit: that means using its
    installer, and `update` can fetch new versions only for a kit installed from the address.
