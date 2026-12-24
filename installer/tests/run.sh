@@ -398,6 +398,38 @@ now; opening; ok "start: none is running" '[[ $code == 0 && $(cat "$opens") == "
 now; opening --check; ok "--check starts nothing" '[[ $code == 0 && ! -s $opens && $out == *"not running"* ]]'
 now; opening --new "$HOME/notes"; ok "only a .mangaloft path" '[[ $code == 1 && ! -e $HOME/notes && ! -s $opens ]]'
 
+# Never inside another document, directly, deeper, through a link, or when that document lost its extension.
+outer="$HOME/Outer.mangaloft"; mkdir -p "$outer/pages/one"; ln -s "$outer/pages" "$HOME/link"
+mkdir -p "$HOME/Renamed/pages"; print '{"documentUUID":"X"}' > "$HOME/Renamed/info.json"; mkdir -p "$HOME/UPPER.MANGALOFT"
+for place in "$outer" "$outer/pages/one" "$HOME/link" "$HOME/link/one" "$HOME/Renamed" "$HOME/UPPER.MANGALOFT"; do
+	now "$xcode"; opening --new "$place/Nested.mangaloft"
+	ok "not inside another document: ${place#$HOME/}" '[[ $code == 1 && ! -e "$place/Nested.mangaloft" && ! -s $opens && $out == *"inside another"* ]]'
+done
+mkdir -p "$HOME/.mangaloft/somewhere"; now "$xcode"; opening --new "$HOME/.mangaloft/somewhere/A.mangaloft"
+ok "the folder named .mangaloft is not a document" '[[ $code == 0 && -s $opens ]]'
+mkdir -p "$HOME/Site/pages"; print '{}' > "$HOME/Site/info.json"; now "$xcode"; opening --new "$HOME/Site/A.mangaloft"
+ok "an ordinary folder with info.json and pages is fine" '[[ $code == 0 && -d "$HOME/Site/A.mangaloft" ]]'
+ln -s "$work" "$HOME/plain"; now "$xcode"; opening --new "$HOME/plain/B.mangaloft"
+ok "a link to an ordinary folder is fine" '[[ $code == 0 && -d "$work/B.mangaloft" ]]'
+
+# ---- from the kit and starter before this one: tool 1, 0.2.0-dev.2
+fresh upgrade
+mkdir -p "$work/old"; (cd "$repo" && tar --exclude .git --exclude Productions -cf - .) | tar -xf - -C "$work/old"
+sed -i '' 's/^our $TOOL_VERSION = .*/our $TOOL_VERSION = 1;/' "$work/old/installer/mangaloft-kit"
+sed -i '' 's/^  "version": .*/  "version": "0.2.0-dev.2",/' "$work/old/kit.json"
+print "old starter" >> "$work/old/installer/starter/SKILL.md"
+kit="$work/old/installer/mangaloft-kit"; agree "$work/old"
+ok "premise: the old tool, kit and starter" '[[ $code == 0 && $(tail -1 "$HOME/.agents/skills/mangaloft-production/SKILL.md") == "old starter" ]] && grep -q "^our .TOOL_VERSION = 1;" "$own"'
+init() { run "$python" "$HOME/.mangaloft/kits/mangaloft-production/$1/.agents/skills/mangaloft-production/scripts/init_project.py" "${@:2}"; }
+settings=(--pages 1 --direction RTL --binding rightToLeft --language ja --paper "B5 Doujinshi" --color-mode grayscale --lettering vertical --output screen --rows 3 --dialogue-pt 12 --dialogue-pitch 1.0 --style-route undecided)
+init 0.2.0-dev.2 --out "$HOME/Series" --title Series "${settings[@]}"; pin=$(cat "$HOME/Series/mangaloft-kit.json")
+version=$(/usr/bin/jq -r .version "$repo/kit.json")
+kit="$repo/installer/mangaloft-kit"; agree "$repo"
+ok "the new kit installs beside the old one" '[[ $code == 0 && $("$own" list --json | /usr/bin/jq -r "[.kits[]|.version+\" \"+.state]|sort|join(\",\")") == "0.2.0-dev.2 ok,$version ok" && $(readlink "$HOME/.mangaloft/kits/mangaloft-production/current") == $version ]]'
+ok "the tool and the starter are the new ones" 'cmp -s "$own" "$repo/installer/mangaloft-kit" && cmp -s "$HOME/.agents/skills/mangaloft-production/SKILL.md" "$repo/installer/starter/SKILL.md"'
+ok "the starter carries the connection rules" 'grep -q "Silence is not permission" "$HOME/.agents/skills/mangaloft-production/SKILL.md"'
+ok "an existing series stays on the old kit" '[[ $pin == *0.2.0-dev.2* && $(cat "$HOME/Series/mangaloft-kit.json") == $pin ]]'
+
 ok "the kit repository itself is unchanged" '[[ $(snapshot "$repo") == $repo_before ]]'
 print "$passed passed, $failed failed"
 [[ $failed == 0 ]]

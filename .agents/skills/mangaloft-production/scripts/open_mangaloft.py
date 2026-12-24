@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Start MangaLoft, or open an episode's new, EMPTY document, without ever starting a second copy.
+"""Start MangaLoft, or open an episode's new, EMPTY document, in the copy that is already running.
 
     open_mangaloft.py --check             say which MangaLoft is running; change nothing
     open_mangaloft.py                     start MangaLoft if none is running
@@ -10,6 +10,8 @@ own app and would start a second one, while the agent interface keeps answering 
     one running    the document opens in that exact copy
     none running   /Applications/MangaLoft.app starts, or the copy named with --app
     two or more    nothing is created or opened; the artist quits all but one
+MangaLoft can still be started by someone else between the check and the opening. It looks again afterwards and reports
+a second or different copy.
 Exit codes: 0 done, 1 refused or failed (the message says what to tell the artist).
 """
 import argparse
@@ -63,6 +65,21 @@ def listing(copies):
     return "\n".join(f"  {describe(app)}, process {pid}" for pid, app in copies)
 
 
+def enclosing_document(path):
+    """The MangaLoft document `path` would land in, through any links, or None. A document is a folder named
+    `*.mangaloft`, or one holding a document's own files under another name. The kits' folder, `~/.mangaloft`, is not one."""
+    for folder in (path.parent.resolve() / path.name).parents:
+        name = folder.name.lower()
+        if name.endswith(".mangaloft") and name != ".mangaloft":
+            return folder
+        try:
+            if (folder / "pages").is_dir() and b'"documentUUID"' in (folder / "info.json").read_bytes():
+                return folder
+        except OSError:
+            pass    # no readable info.json: not a document
+    return None
+
+
 def same(first, second):
     return first.resolve() == second.resolve()
 
@@ -96,6 +113,10 @@ def main():
         document = Path(args.new).absolute()
         if document.suffix != ".mangaloft":
             stop(f"{document} is not a .mangaloft path")
+        outer = enclosing_document(document)
+        if outer:
+            stop(f"{document} would be inside another MangaLoft document, {outer}; nothing was created. Choose a folder "
+                 "outside it.")
         try:
             document.mkdir()
         except FileExistsError:

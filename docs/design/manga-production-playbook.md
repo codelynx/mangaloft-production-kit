@@ -85,7 +85,8 @@ working destination. Unknown story details may remain proposals until the next c
 Japanese or invent a different genre because the demonstration used fantasy comedy.
 
 **Connect before the first app write.** The agent works in MangaLoft only through its agent interface; the only
-thing it starts or opens itself goes through `scripts/open_mangaloft.py`, which never starts a second copy. A lasting project lives in the episode's `<series-title>-ep001.mangaloft` in its folder
+thing it starts or opens itself goes through `scripts/open_mangaloft.py`, which uses the copy that is running and
+reports it if a second one starts anyway. A lasting project lives in the episode's `<series-title>-ep001.mangaloft` in its folder
 ([Series and episodes](#series-and-episodes)). With the artist's yes, the agent makes that EMPTY folder and opens it
 with `open_mangaloft.py --new <path>`: in the copy that is running, or in `/Applications/MangaLoft.app` when none is.
 With two copies running it opens nothing, and the artist quits one. MangaLoft fills the folder as a new document in
