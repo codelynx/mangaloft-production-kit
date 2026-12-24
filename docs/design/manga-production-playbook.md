@@ -84,11 +84,13 @@ Give the agent a brief: story purpose, length, direction, language, style, exist
 working destination. Unknown story details may remain proposals until the next checkpoint. Do not infer RTL from
 Japanese or invent a different genre because the demonstration used fantasy comedy.
 
-**Connect before the first app write.** The agent works in MangaLoft only through its agent interface; the artist
-launches the app. A lasting project lives in the episode's `<series-title>-ep001.mangaloft` in its folder
+**Connect before the first app write.** The agent works in MangaLoft only through its agent interface; the only
+thing it starts or opens itself goes through `scripts/open_mangaloft.py`, which never starts a second copy. A lasting project lives in the episode's `<series-title>-ep001.mangaloft` in its folder
 ([Series and episodes](#series-and-episodes)). With the artist's yes, the agent makes that EMPTY folder and opens it
-with `open -a <MangaLoft.app> <path>`; MangaLoft fills it as a new document in place (1.2 and later). This is the only
-thing the agent opens in MangaLoft: never a non-empty package or another document. If `open` fails, the artist opens
+with `open_mangaloft.py --new <path>`: in the copy that is running, or in `/Applications/MangaLoft.app` when none is.
+With two copies running it opens nothing, and the artist quits one. MangaLoft fills the folder as a new document in
+place (1.2 and later). This is the only
+thing the agent opens in MangaLoft: never a non-empty package or another document. If it fails, the artist opens
 the path with File ▸ Open, or creates the document with File ▸ New and saves it there.
 `create_document` is for scratch work only (a temporary folder, a suffixed name). Preflight, before any write: compare the tool contract `initialize` reports
 with the kit's `agentToolContractVersion` (the compatibility baseline), then record the live values in `app` in
@@ -99,7 +101,7 @@ card: once the artist has created and opened it, and before the first page write
 <title>, <path>, editable"). Every gate message repeats the build and contract with its route. Repeat the preflight
 after any reconnection, and inspect the page before retrying a write that may have been interrupted. When the
 interface is unreachable or the document isn't open, stop app work, name the blocked action, tell the artist what to
-check (build, competing instances, Settings ▸ AI Agents, the open document and its File ▸ AI Agent Access, a session
+check (build, only one copy running, Settings ▸ AI Agents, the open document and its File ▸ AI Agent Access, a session
 restart) and wait. The operator
 of an eval also records which commit was launched: two builds can report the same contract.
 

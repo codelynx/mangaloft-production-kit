@@ -356,6 +356,48 @@ ok "same contents from GitHub: updates now come from there" '[[ $code == 0 && $(
 rm "$work/web/"*; before=$(snapshot "$HOME"); run "$kit" update
 ok "offline: says so, changes nothing" '[[ $code == 1 && $out == *network* && $(snapshot "$HOME") == $before ]]'
 
+# ---- open_mangaloft.py: never a second MangaLoft
+fresh open
+apps="$work/apps 漫画"; state="$work/running"; opens="$work/opens"
+for app in Store Xcode; do
+	mkdir -p "$apps/$app/MangaLoft.app/Contents"
+	print '<?xml version="1.0"?><plist version="1.0"><dict><key>CFBundleShortVersionString</key><string>1.4.0</string><key>CFBundleVersion</key><string>49</string></dict></plist>' > "$apps/$app/MangaLoft.app/Contents/Info.plist"
+done
+store="$apps/Store/MangaLoft.app"; xcode="$apps/Xcode/MangaLoft.app"
+export FAKE_STATE="$state" FAKE_OPENS="$opens"
+# ps lists the state file; open starts the app it is given unless that same app is already running, as macOS does.
+print '#!/bin/sh\n[ -z "$FAKE_PS_FAILS" ] || exit 1\necho "    1 /sbin/launchd"\necho "   77 /x/MangaLoft.app/Contents/PlugIns/A.appex/Contents/MacOS/QuickLookThumbnail"\ncat "$FAKE_STATE"' > "$work/fake/ps"
+print '#!/bin/sh\necho "$*" >> "$FAKE_OPENS"\n[ -z "$FAKE_OPEN_FAILS" ] || exit 1\napp=${FAKE_OTHER:-$2}\ngrep -qF "$app/" "$FAKE_STATE" || echo "  900 $app/Contents/MacOS/MangaLoft" >> "$FAKE_STATE"' > "$work/fake/open"
+chmod +x "$work/fake/ps" "$work/fake/open"
+sed -e "s|^PS = .*|PS = \"$work/fake/ps\"|" -e "s|^OPEN = .*|OPEN = \"$work/fake/open\"|" -e "s|^DEFAULT_APP = .*|DEFAULT_APP = Path(\"$store\")|" \
+	-e 's|^WAIT_SECONDS = .*|WAIT_SECONDS = 1|' -e 's|^SETTLE_SECONDS = .*|SETTLE_SECONDS = 0|' \
+	"$repo/.agents/skills/mangaloft-production/scripts/open_mangaloft.py" > "$work/tool/open.py"
+now() { : > "$state"; : > "$opens"; local n=100; for a; do print "  $n $a/Contents/MacOS/MangaLoft" >> "$state"; ((n++)); done; }
+opening() { run "$python" "$work/tool/open.py" "$@"; }
+doc="$HOME/雨宿り 一名-ep001.mangaloft"
+now "$xcode"; opening --new "$doc"
+ok "one running: the document opens in that copy" '[[ $code == 0 && -d $doc && $(cat "$opens") == "-a $xcode $doc" && $(wc -l < "$state") -eq 1 ]]'
+now "$xcode"; opening --new "$doc"; ok "an existing document is never opened" '[[ $code == 1 && ! -s $opens ]]'
+rmdir "$doc"; now; opening --new "$doc"
+ok "none running: the one in Applications starts" '[[ $code == 0 && $(cat "$opens") == "-a $store $doc" && $out == *"Allow AI agents to connect"* ]]'
+rmdir "$doc"; now "$xcode" "$store"; opening --new "$doc"
+ok "two running: nothing created or opened, both named" '[[ $code == 1 && ! -e $doc && ! -s $opens && $out == *"$xcode"* && $out == *"$store"* ]]'
+opening --check; ok "--check reports two" '[[ $code == 1 && ! -s $opens ]]'
+now "$xcode"; opening --new "$doc" --app "$store"
+ok "another copy than the one asked for is running: refused" '[[ $code == 1 && ! -e $doc && ! -s $opens ]]'
+now; opening --new "$doc" --app "$xcode"; ok "none running: the copy the artist named starts" '[[ $code == 0 && $(cat "$opens") == "-a $xcode $doc" ]]'
+rmdir "$doc"; now "$xcode"; FAKE_OTHER="$store" opening --new "$doc"
+ok "a second copy started anyway: said, exit 1" '[[ $code == 1 && $out == *"second MangaLoft started"* ]]'
+rmdir "$doc"; now; FAKE_OTHER="$xcode" opening --new "$doc"
+ok "a different copy started: said, exit 1" '[[ $code == 1 && $out == *"different MangaLoft"* ]]'
+rmdir "$doc"; now "$xcode"; FAKE_OPEN_FAILS=1 opening --new "$doc"
+ok "open failed: the empty folder is taken back" '[[ $code == 1 && ! -e $doc ]]'
+now; FAKE_PS_FAILS=1 opening --new "$doc"; ok "cannot see what runs: nothing opened" '[[ $code == 1 && ! -e $doc && ! -s $opens ]]'
+now "$xcode"; opening; ok "start: one is already running" '[[ $code == 0 && ! -s $opens ]]'
+now; opening; ok "start: none is running" '[[ $code == 0 && $(cat "$opens") == "-a $store" ]]'
+now; opening --check; ok "--check starts nothing" '[[ $code == 0 && ! -s $opens && $out == *"not running"* ]]'
+now; opening --new "$HOME/notes"; ok "only a .mangaloft path" '[[ $code == 1 && ! -e $HOME/notes && ! -s $opens ]]'
+
 ok "the kit repository itself is unchanged" '[[ $(snapshot "$repo") == $repo_before ]]'
 print "$passed passed, $failed failed"
 [[ $failed == 0 ]]

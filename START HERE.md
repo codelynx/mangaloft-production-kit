@@ -116,7 +116,7 @@ from the new kit. Copy its `kit.json` as well. Start a new Codex chat in your cu
 ## Help
 
 **Codex can't connect.** Check that **Allow AI agents to connect** is on and that you opened and trusted the
-whole kit folder. If it still can't connect, choose **Copy Connection Settings** in MangaLoft and paste the
+whole kit folder. Keep only one MangaLoft open: with two, Codex may talk to the wrong one. If it still can't connect, choose **Copy Connection Settings** in MangaLoft and paste the
 settings block into Codex. Ask it to check the address and fix the connection for this kit. After a setting
 changes, open a new chat in the kit folder for Codex to load it.
 

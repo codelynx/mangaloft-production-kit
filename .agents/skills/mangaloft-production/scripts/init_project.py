@@ -156,7 +156,7 @@ def seed_episode(folder, series, number, settings, pages, title, inherited):
     manifest["references"] = [dict(ref, inheritedFrom="series") for ref in inherited]
     manifest["nativeDocuments"] = [{
         "path": str(folder / document_name(series, number)),
-        "status": "planned: an empty package the agent creates and opens with the artist's yes (mkdir, then open -a); fallback File > Open or File > New",
+        "status": "planned: an empty package the agent creates and opens with the artist's yes (open_mangaloft.py --new); fallback File > Open or File > New",
     }]
     if settings.get("additionalLanguages"):
         manifest["gates"]["translations"] = {"status": "draft", "decisionId": None}
