@@ -6,10 +6,10 @@ may not be technical. You do the technical work; they do only the steps that nee
 The artist starts with a prompt that names this file **at one release tag**:
 
 > Help me set up the MangaLoft Production Kit. Follow
-> https://github.com/codelynx/mangaloft-production-kit/blob/v0.1.0/SETUP.md step by step, and tell me whenever I
+> https://github.com/codelynx/mangaloft-production-kit/blob/v0.2.0/SETUP.md step by step, and tell me whenever I
 > need to click something.
 
-**The tag in that address is the release you install** (`v0.1.0` above). Read it from the address you were given and
+**The tag in that address is the release you install** (`v0.2.0` above). Read it from the address you were given and
 use it everywhere below as `<tag>`. Never install a different release, and never look for a newer one, unless the
 artist asks for an update in so many words. If they ask, see section 6. If they want to open their manga folders directly, see section 7.
 
