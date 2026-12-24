@@ -86,6 +86,17 @@ For a single page, such as a gag, Codex asks for the setup once, shows you one r
 
 This example takes about ten minutes and generates no images through G1.
 
+## Save your work
+
+A document Codex creates starts in a temporary place. Save it yourself once, in your manga's folder:
+
+1. In MangaLoft, click the window Codex names.
+2. Choose **File ▸ Save As…** (⇧⌘S), not **Save**. Some versions of MangaLoft save to the temporary place when you
+   choose Save.
+3. Use the name and folder Codex gives you, then tell Codex you saved it. It checks that the document is in the right place.
+
+After that, **Save** (⌘S) works as usual.
+
 ## Continue a manga
 
 Open your manga folder in Codex if you've enabled direct access, or open the kit and give Codex your manga

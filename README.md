@@ -16,11 +16,23 @@ You can work from the kit workspace or use the one-time setup to open each manga
 To download it yourself, get the ZIP from
 [Releases](https://github.com/codelynx/mangaloft-production-kit/releases).
 
+## What you can do
+
+- **Make a full series.** Go from an idea to finished pages, approving each step.
+- **Make one quick page.** For a gag or a test, approve one rough and Codex finishes the page.
+- **Start in any folder.** Set the kit up once for your Mac, then open any manga folder in Codex.
+- **Keep a series on its kit version.** Each series remembers the version it started with, so an update doesn't change it.
+- **Choose your kit.** Use this one, one made by someone else, or none. Codex shows you who made a kit and asks before
+  installing it.
+
+The last four need kit 0.2.0 or later. [START HERE](START%20HERE.md) has the prompts to paste, and explains how to save
+your work and update the kit.
+
 ## What's inside
 
 | Path | What it is |
 |---|---|
-| `START HERE.md` | Connecting MangaLoft to Codex, starting or continuing a manga, and an optional example |
+| `START HERE.md` | Connecting MangaLoft to Codex, starting, saving or continuing a manga, and updating the kit |
 | `SETUP.md` | For the agent: setting up the kit with the artist, one step at a time |
 | `.agents/skills/mangaloft-production/` | The skill: instructions, record templates, style list with reference images, helper scripts |
 | `docs/design/manga-production-playbook.md` | The production playbook: gates, self-review, lettering, translations |

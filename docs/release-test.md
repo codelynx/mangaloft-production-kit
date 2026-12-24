@@ -13,6 +13,8 @@ release ZIP and `START HERE.md`.
   dialog, and the test watches for it when starting the optional example.
 - `kit.json` in the release names that release: `version` and `releaseTag` match the tag (for example `0.1.0-rc6` /
   `v0.1.0-rc6`; a development `kit.json` has no `releaseTag`, so add it), because an update finds the installed kit's original ZIP by `releaseTag`.
+- `README.md`, `START HERE.md` and `SETUP.md` describe this release: read all three against the changes since the last
+  one. For the public release, the setup address in `README.md` and `SETUP.md`, and on the website, names its tag.
 - For the full run: MangaLoft Plus (export) and Codex image generation.
 - In Codex's settings, **Plugins**: no `mangaloft` entry under **MCPs**, and no other manga skill turned on under
   **Skills** (an older one can be loaded in place of the kit's).
