@@ -280,13 +280,15 @@ The agent asks once to create and open it (above: Connect before the first app w
 agent's own `mkdir` (no `-p`) just created the folder; an existing folder or a retry is never opened. In order, before
 any page work:
 1. Match the document in `list_documents` by title AND path and confirm write access (the first MCP write follows).
-2. `set_document_settings`: the confirmed binding, paper preset, colour mode and languages; read them back with
+2. A new document starts with six blank publishing pages. Bring them to the episode's confirmed count BEFORE setting
+   the binding, while the pages still pair as 1, 2–3, 4–5, 6: each call can need the artist's approval, and a pair goes
+   in one. Remove from the end with `edit_pages` trashSpread (for one page: 6, then 4–5, then 2–3; a single page where
+   the count needs it), or add with `add_page`. Read the count back before assigning page IDs or laying out frames.
+3. `set_document_settings`: the confirmed binding, paper preset, colour mode and languages; read them back with
    `describe_document`. Only B4 Commercial and B5 Doujinshi are presets: for custom paper the artist sets the confirmed
    dimensions in MangaLoft, and the agent reads them back before layout.
-3. A new document starts with six blank publishing pages. Bring them to the episode's confirmed count (`add_page`, or
-   `edit_pages` trash/trashSpread from the end; trashing one page can leave a blank that keeps the spreads) and read
-   the count back before assigning page IDs or laying out frames. If the artist creates it instead, give that exact name and folder. Record the path in
-`nativeDocuments`, and match it in `list_documents` by title AND path.
+
+If the artist creates it instead, give that exact name and folder. Record the path in `nativeDocuments`, and match it in `list_documents` by title AND path.
 
 **Episode summary.** After G4 approval, add a few lines to `bible/episodes.md` from what the approved pages SHOW (not
 from the plans): what happened, what changed, who learned what. A later episode reads the bible and the summaries, not

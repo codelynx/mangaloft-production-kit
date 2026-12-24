@@ -86,6 +86,12 @@ For a single page, such as a gag, Codex asks for the setup once, shows you one r
 
 This example takes about ten minutes and generates no images through G1.
 
+## When Codex asks permission
+
+Depending on its permission mode, Codex may ask before each MangaLoft step. **Allow once** permits that step.
+**Always allow** stops the question for that one tool, also in later chats. It suits tools that only look, such as
+`list_documents` and `describe_page`; for tools that change your pages, choose what you're comfortable with.
+
 ## Save your work
 
 A document Codex creates starts in a temporary place. Save it yourself once, in your manga's folder:
